@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carewalk | ประวัติการลงน้ำหนัก</title>
+  <link rel="stylesheet" href="./viewer.css">
+  <script type="module" src="./viewer.mjs"></script>
+</head>
+<body>
+  <header><strong>Carewalk</strong></header>
+  <main>
+    <h1>ประวัติการลงน้ำหนัก</h1>
+    <section class="panel">
+      <label for="files"><strong>เลือกไฟล์ CSV จากเครื่อง Carewalk</strong></label>
+      <p>เลือกได้หลายไฟล์ ข้อมูลจะถูกอ่านในเบราว์เซอร์ของคุณ</p>
+      <input id="files" type="file" accept=".csv,text/csv" multiple>
+      <p id="status" aria-live="polite"></p>
+      <ul id="errors" aria-live="polite"></ul>
+    </section>
+    <section id="results" class="panel" hidden>
+      <div class="filters">
+        <label>ผู้เข้ารับการบำบัด<select id="person"></select></label>
+        <label>ข้างเท้า<select id="foot"><option value="">ทั้งหมด</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+        <label>มุมมอง<select id="mode"><option value="session">รายครั้ง</option><option value="hour">รายชั่วโมง</option><option value="day">รายวัน</option></select></label>
+        <label id="session-label">รอบการวัด<select id="session"></select></label>
+        <label>ตั้งแต่วันที่ <input id="from" type="date"></label>
+        <label>ถึงวันที่ <input id="through" type="date"></label>
+      </div>
+      <h2 id="chart-title"></h2>
+      <p id="summary"></p>
+      <canvas id="chart" role="img" aria-labelledby="chart-title summary"></canvas>
+      <details id="table-details">
+        <summary>ดูข้อมูลเป็นตาราง</summary>
+        <div class="table-wrap"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
