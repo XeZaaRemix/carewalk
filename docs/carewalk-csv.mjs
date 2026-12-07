@@ -32,6 +32,25 @@ function decimal(value) {
   return /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : NaN;
 }
 
+// Date.parse rolls impossible dates over (2026-02-30 becomes 2 March), so
+// check every field and return NaN unless the timestamp names a real instant.
+function parseTimestamp(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:Z|([+-])(\d{2}):(\d{2}))$/
+    .exec(value);
+  if (!match) return NaN;
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(Number);
+  const [, , , , , , , sign, offsetHour = "0", offsetMinute = "0"] = match;
+  const local = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (local.getUTCFullYear() !== year || local.getUTCMonth() !== month - 1 ||
+      local.getUTCDate() !== day || local.getUTCHours() !== hour ||
+      local.getUTCMinutes() !== minute || local.getUTCSeconds() !== second ||
+      Number(offsetHour) > 14 || Number(offsetMinute) > 59) {
+    return NaN;
+  }
+  const offsetMs = (Number(offsetHour) * 60 + Number(offsetMinute)) * 60000;
+  return local.getTime() - (sign === "-" ? -offsetMs : offsetMs);
+}
+
 export function parseSessionCsv(csv) {
   const [header, ...records] = readRecords(csv);
   if (!header || header.length !== columns.length ||
@@ -42,9 +61,8 @@ export function parseSessionCsv(csv) {
 
   const [sessionId, participantId, participantName, foot, startedAt, , ,
     bodyWeight, targetMin, targetMax] = records[0];
-  const startTime = Date.parse(startedAt);
+  const startTime = parseTimestamp(startedAt);
   if (!sessionId || !participantId || !["left", "right"].includes(foot) ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/.test(startedAt) ||
       !Number.isFinite(startTime)) {
     throw new Error("ข้อมูลรอบการวัดหรือเวลาเริ่มไม่ถูกต้อง");
   }
@@ -69,7 +87,7 @@ export function parseSessionCsv(csv) {
     if (record.length !== columns.length || !metadataMatches ||
         !Number.isSafeInteger(elapsedMs) || elapsedMs <= previousElapsed ||
         !["ok", "over_range", "sensor_error"].includes(status) ||
-        (status === "ok" ? !Number.isFinite(loadKg) : record[6] !== "")) {
+        (status === "ok" ? !Number.isFinite(loadKg) || loadKg < 0 : record[6] !== "")) {
       throw new Error(`ข้อมูลตัวอย่างลำดับที่ ${index + 1} ไม่ถูกต้อง`);
     }
     previousElapsed = elapsedMs;

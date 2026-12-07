@@ -6,6 +6,7 @@ const clock = new Intl.DateTimeFormat("sv-SE", {
 });
 const number = new Intl.NumberFormat("th-TH", { maximumFractionDigits: 2 });
 const side = { left: "ซ้าย", right: "ขวา" };
+const overColor = "#b5451b";
 let sessions = [];
 let importVersion = 0;
 let chartData;
@@ -16,11 +17,21 @@ function fillSelect(select, entries) {
   if (entries.some(([value]) => value === previous)) select.value = previous;
 }
 
+function errorItem(text) {
+  const item = document.createElement("li");
+  item.textContent = text;
+  return item;
+}
+
 byId("files").addEventListener("change", async ({ target }) => {
-  const version = ++importVersion;
   const files = [...target.files];
+  // Some browsers fire "change" with no files when the picker is cancelled:
+  // keep what is already loaded instead of clearing it.
+  if (!files.length) return;
+  const version = ++importVersion;
   byId("status").textContent = "กำลังอ่านไฟล์…";
   const imported = new Map();
+  const sourceFiles = new Map();
   const conflicts = new Set();
   const errors = [];
   for (const file of files) {
@@ -29,26 +40,34 @@ byId("files").addEventListener("change", async ({ target }) => {
       const previous = imported.get(data.sessionId);
       if (conflicts.has(data.sessionId) ||
           (previous && JSON.stringify(previous) !== JSON.stringify(data))) {
+        if (!conflicts.has(data.sessionId)) {
+          // The files read earlier with this session were accepted: say they are now left out.
+          for (const name of sourceFiles.get(data.sessionId)) {
+            errors.push(errorItem(`${name} — รหัสรอบการวัดซ้ำกับไฟล์อื่นที่ข้อมูลต่างกัน จึงไม่ได้นำมาแสดง`));
+          }
+        }
         conflicts.add(data.sessionId);
         imported.delete(data.sessionId);
         throw new Error("รหัสรอบการวัดซ้ำและข้อมูลต่างกัน");
       }
       imported.set(data.sessionId, data);
+      sourceFiles.set(data.sessionId, [...(sourceFiles.get(data.sessionId) ?? []), file.name]);
     } catch (error) {
-      const item = document.createElement("li");
-      item.textContent = `${file.name} — ${error.message}`;
-      errors.push(item);
+      errors.push(errorItem(`${file.name} — ${error.message}`));
     }
   }
   if (version !== importVersion) return;
   sessions = [...imported.values()].sort((a, b) => b.startTime - a.startTime);
-  const people = new Map();
+  const names = new Map();
   for (const session of sessions) {
-    if (!people.has(session.participantId)) {
-      people.set(session.participantId, session.participantName
-        ? `${session.participantName} (${session.participantId})` : session.participantId);
-    }
+    if (!names.has(session.participantId)) names.set(session.participantId, new Set());
+    if (session.participantName) names.get(session.participantId).add(session.participantName);
   }
+  const people = [...names].map(([id, set]) => {
+    const list = [...set];
+    const label = list.length ? `${list.join(" / ")} (${id})` : id;
+    return [id, list.length > 1 ? `${label} ⚠ ชื่อไม่ตรงกัน` : label];
+  });
   fillSelect(byId("person"), [["", "ทั้งหมด"], ...people]);
   byId("errors").replaceChildren(...errors);
   byId("status").textContent = `อ่านได้ ${sessions.length} รอบ จาก ${files.length} ไฟล์`;
@@ -62,9 +81,10 @@ function summarize(filtered, mode) {
   for (const session of filtered) {
     for (const sample of session.samples) {
       const time = clock.format(session.startTime + sample.elapsedMs).slice(0, length);
-      const group = groups.get(time) ?? { time, peak: null, ids: new Set() };
+      const group = groups.get(time) ?? { time, peak: null, overRange: false, ids: new Set() };
       group.ids.add(session.sessionId);
       if (sample.loadKg !== null) group.peak = Math.max(group.peak ?? -Infinity, sample.loadKg);
+      if (sample.status === "over_range") group.overRange = true;
       groups.set(time, group);
     }
   }
@@ -91,6 +111,10 @@ function setTable(headers, rows) {
 }
 
 const showLoad = (value) => value === null ? "—" : number.format(value);
+// An over_range sample carries no load but means the real load was above the sensor's range,
+// so a peak taken from the other samples is only a lower bound.
+const showPeak = (value, overRange) => overRange
+  ? `${value === null ? "" : `≥ ${number.format(value)} · `}เกินช่วงวัด` : showLoad(value);
 
 function render() {
   const person = byId("person").value;
@@ -125,16 +149,22 @@ function render() {
     const { samples, target, bodyWeightKg } = session;
     let peak = null;
     let valid = 0;
-    for (const { loadKg } of samples) {
+    let overRange = 0;
+    for (const { loadKg, status } of samples) {
+      if (status === "over_range") overRange++;
       if (loadKg === null) continue;
       peak = Math.max(peak ?? -Infinity, loadKg);
       valid++;
     }
     byId("chart-title").textContent = `แรงลงเท้า${side[session.foot]} · ${session.participantName || session.participantId}`;
-    const percent = peak !== null && bodyWeightKg ? ` (${number.format(100 * peak / bodyWeightKg)}% ของน้ำหนักตัว)` : "";
-    byId("summary").textContent = `สูงสุด ${showLoad(peak)} kg${percent} · ข้อมูลใช้ได้ ${valid}/${samples.length}${target ? ` · เป้าหมาย ${showLoad(target.minKg)}–${showLoad(target.maxKg)} kg` : ""}`;
+    const percent = peak !== null && bodyWeightKg
+      ? ` (${overRange ? "≥ " : ""}${number.format(100 * peak / bodyWeightKg)}% ของน้ำหนักตัว)` : "";
+    const peakText = overRange
+      ? `${peak === null ? "" : `≥ ${number.format(peak)} kg${percent} · `}มี ${number.format(overRange)} ค่าเกินช่วงวัด (แรงจริงสูงกว่าที่เซ็นเซอร์วัดได้)`
+      : `${showLoad(peak)} kg${percent}`;
+    byId("summary").textContent = `สูงสุด ${peakText} · ข้อมูลใช้ได้ ${valid}/${samples.length}${target ? ` · เป้าหมาย ${showLoad(target.minKg)}–${showLoad(target.maxKg)} kg` : ""}`;
     chartData = {
-      points: samples.map((s) => ({ x: s.elapsedMs / 1000, y: s.loadKg })),
+      points: samples.map((s) => ({ x: s.elapsedMs / 1000, y: s.loadKg, over: s.status === "over_range" })),
       target, bars: false, label: (seconds) => number.format(seconds), xTitle: "เวลาจากเริ่มวัด (วินาที)",
     };
     setTable(["เวลา (วินาที)", "แรงลงเท้า (kg)", "สถานะ"], samples.map((s) => [
@@ -147,11 +177,11 @@ function render() {
     byId("chart-title").textContent = `ค่าสูงสุด${mode === "day" ? "รายวัน" : "รายชั่วโมง"}`;
     byId("summary").textContent = `${filtered.length} รอบการวัด · เวลาไทย`;
     chartData = {
-      points: groups.map((group, index) => ({ x: index, y: group.peak })),
+      points: groups.map((group, index) => ({ x: index, y: group.peak, over: group.overRange })),
       bars: true, label, xTitle: "ช่วงที่มีการวัด",
     };
     setTable(["ช่วงเวลา", "แรงสูงสุด (kg)", "จำนวนรอบ"], groups.map((group, index) => [
-      label(index), showLoad(group.peak), number.format(group.ids.size),
+      label(index), showPeak(group.peak, group.overRange), number.format(group.ids.size),
     ]));
   }
   byId("chart").hidden = !chartData;
@@ -205,13 +235,14 @@ function drawChart() {
   ctx.lineWidth = 2;
   ctx.beginPath();
   let previousValid = false;
-  for (const { x, y } of points) {
+  for (const { x, y, over } of points) {
     if (y === null) {
       previousValid = false;
       continue;
     }
     if (bars) {
       const barWidth = Math.min(36, step * 0.74);
+      ctx.fillStyle = over ? overColor : "#087268";
       ctx.fillRect(xAt(x) - barWidth / 2, Math.min(yAt(y), yAt(0)), barWidth, Math.max(1, Math.abs(yAt(y) - yAt(0))));
     } else if (previousValid) {
       ctx.lineTo(xAt(x), yAt(y));
@@ -223,6 +254,21 @@ function drawChart() {
     previousValid = true;
   }
   ctx.stroke();
+  // Over-range readings have no value to plot: mark where they happened along the top edge.
+  if (points.some((point) => point.over)) {
+    ctx.fillStyle = overColor;
+    for (const { x, over } of points) {
+      if (!over) continue;
+      const centre = xAt(x);
+      ctx.beginPath();
+      ctx.moveTo(centre - 4, top - 8);
+      ctx.lineTo(centre + 4, top - 8);
+      ctx.lineTo(centre, top - 1);
+      ctx.fill();
+    }
+    ctx.textAlign = "right";
+    ctx.fillText("▼ เกินช่วงวัด", left + plotWidth, 12);
+  }
   ctx.fillStyle = "#284651";
   ctx.textAlign = "center";
   const ticks = Math.max(1, Math.min(5, Math.floor(plotWidth / (bars ? 115 : 48))));
