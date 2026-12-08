@@ -97,18 +97,46 @@ function cell(tag, text) {
   return node;
 }
 
-function setTable(headers, rows) {
+// A long session has hundreds of thousands of samples: building every table row
+// on each filter change froze the page. Rows are built only while the table is
+// open, a page at a time.
+const tablePage = 2000;
+let table = { count: 0, rowAt: null, shown: 0 };
+
+function setTable(headers, count, rowAt) {
   const head = document.createElement("tr");
   head.append(...headers.map((value) => cell("th", value)));
   byId("table-head").replaceChildren(head);
+  byId("table-body").replaceChildren();
+  table = { count, rowAt, shown: 0 };
+  if (byId("table-details").open) showMoreRows();
+  else updateMoreButton();
+}
+
+function showMoreRows() {
   const body = document.createDocumentFragment();
-  for (const row of rows) {
+  const end = Math.min(table.count, table.shown + tablePage);
+  for (let index = table.shown; index < end; index++) {
     const line = document.createElement("tr");
-    line.append(...row.map((value) => cell("td", value)));
+    line.append(...table.rowAt(index).map((value) => cell("td", value)));
     body.append(line);
   }
-  byId("table-body").replaceChildren(body);
+  byId("table-body").append(body);
+  table.shown = end;
+  updateMoreButton();
 }
+
+function updateMoreButton() {
+  const left = table.count - table.shown;
+  const more = byId("table-more");
+  more.hidden = table.shown === 0 || left <= 0;
+  more.textContent = `แสดงเพิ่มอีก ${number.format(Math.min(left, tablePage))} แถว (เหลือ ${number.format(left)} แถว)`;
+}
+
+byId("table-details").addEventListener("toggle", () => {
+  if (byId("table-details").open && table.shown === 0) showMoreRows();
+});
+byId("table-more").addEventListener("click", showMoreRows);
 
 const showLoad = (value) => value === null ? "—" : number.format(value);
 // An over_range sample carries no load but means the real load was above the sensor's range,
@@ -167,10 +195,10 @@ function render() {
       points: samples.map((s) => ({ x: s.elapsedMs / 1000, y: s.loadKg, over: s.status === "over_range" })),
       target, bars: false, label: (seconds) => number.format(seconds), xTitle: "เวลาจากเริ่มวัด (วินาที)",
     };
-    setTable(["เวลา (วินาที)", "แรงลงเท้า (kg)", "สถานะ"], samples.map((s) => [
-      number.format(s.elapsedMs / 1000), showLoad(s.loadKg),
-      { ok: "ปกติ", over_range: "เกินช่วงวัด", sensor_error: "เซ็นเซอร์ขัดข้อง" }[s.status],
-    ]));
+    setTable(["เวลา (วินาที)", "แรงลงเท้า (kg)", "สถานะ"], samples.length, (index) => [
+      number.format(samples[index].elapsedMs / 1000), showLoad(samples[index].loadKg),
+      { ok: "ปกติ", over_range: "เกินช่วงวัด", sensor_error: "เซ็นเซอร์ขัดข้อง" }[samples[index].status],
+    ]);
   } else if (filtered.length) {
     const groups = summarize(filtered, mode);
     const label = (index) => mode === "hour" ? `${groups[index].time}:00` : groups[index].time;
@@ -180,9 +208,10 @@ function render() {
       points: groups.map((group, index) => ({ x: index, y: group.peak, over: group.overRange })),
       bars: true, label, xTitle: "ช่วงที่มีการวัด",
     };
-    setTable(["ช่วงเวลา", "แรงสูงสุด (kg)", "จำนวนรอบ"], groups.map((group, index) => [
-      label(index), showPeak(group.peak, group.overRange), number.format(group.ids.size),
-    ]));
+    setTable(["ช่วงเวลา", "แรงสูงสุด (kg)", "จำนวนรอบ"], groups.length, (index) => [
+      label(index), showPeak(groups[index].peak, groups[index].overRange),
+      number.format(groups[index].ids.size),
+    ]);
   }
   byId("chart").hidden = !chartData;
   drawChart();
