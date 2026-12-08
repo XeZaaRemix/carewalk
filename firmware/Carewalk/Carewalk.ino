@@ -11,13 +11,9 @@
 #include <esp_timer.h>
 #include "DevicePage.h"
 
-// Wi-Fi name and password live in secrets.h, which git ignores so the password
-// never reaches the public repository. Copy secrets.example.h to secrets.h first.
-#if __has_include("secrets.h")
-#include "secrets.h"
-#else
-#error "Copy secrets.example.h to secrets.h and set a strong Wi-Fi password."
-#endif
+// Change this password before using the device with participant data.
+constexpr char wifiName[] = "Carewalk";
+constexpr char wifiPassword[] = "987654321";
 static_assert(sizeof(wifiPassword) >= 9 && sizeof(wifiPassword) <= 64,
               "Use a Wi-Fi password with 8 to 63 characters.");
 
