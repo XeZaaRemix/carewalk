@@ -16,6 +16,12 @@ constexpr char wifiName[] = "Carewalk";
 constexpr char wifiPassword[] = "987654321";
 static_assert(sizeof(wifiPassword) >= 9 && sizeof(wifiPassword) <= 64,
               "Use a Wi-Fi password with 8 to 63 characters.");
+// PIN for the device settings (clock, tare, calibration, load limit), so that
+// someone who only joins the Wi-Fi cannot silently change the calibration.
+constexpr char settingsPin[] = "2468";
+static_assert(sizeof(settingsPin) >= 5 && sizeof(settingsPin) <= 17,
+              "Use a settings PIN with 4 to 16 characters.");
+constexpr uint32_t pinRetryMs = 2000;
 
 // The selected Arduino board determines the pin map at compile time.
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
@@ -48,11 +54,13 @@ String recordingPath, recordingError, rowPrefix, rowSuffix;
 uint32_t startedMs, lastReading, lastWritten, lastFlush;
 uint32_t phoneEpoch;
 int64_t phoneSetUs;
-int32_t offset;
+int32_t offset, lastRaw;
 int32_t rawWindow[10];
 uint8_t rawCount, rawIndex;
 double countsPerKg, limitKg;
-bool sdReady, rtcReady, timeReady, sensorFresh;
+bool sdReady, rtcReady, timeReady, sensorFresh, saturated;
+uint32_t lastPinFailure;
+bool pinFailed;
 
 bool filenameChar(char ch) {
   return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') ||
@@ -108,6 +116,29 @@ bool idle() {
   return false;
 }
 
+// Settings routes call this first. After a wrong PIN every attempt is refused
+// for pinRetryMs, so guessing a 4-digit PIN takes hours instead of minutes.
+bool pinAccepted() {
+  if (pinFailed && millis() - lastPinFailure < pinRetryMs) {
+    reply(429, "PIN ไม่ถูกต้อง รอ 2 วินาทีแล้วลองใหม่");
+    return false;
+  }
+  const String pin = web.arg("pin");
+  const size_t length = strlen(settingsPin);
+  uint8_t difference = pin.length() == length ? 0 : 1;
+  for (size_t i = 0; i < length; ++i) {
+    difference |= static_cast<uint8_t>((i < pin.length() ? pin[i] : 0) ^ settingsPin[i]);
+  }
+  if (!difference) {
+    pinFailed = false;
+    return true;
+  }
+  pinFailed = true;
+  lastPinFailure = millis();
+  reply(403, "PIN ตั้งค่าเครื่องไม่ถูกต้อง");
+  return false;
+}
+
 bool numberArg(const String& value, double& parsed) {
   if (value.isEmpty() || value.length() > 24) return false;
   for (char ch : value) {
@@ -129,11 +160,21 @@ int32_t meanRaw() {
   return rawCount ? total / rawCount : 0;
 }
 
+// The load shown on the phone and the load written to the CSV are the same
+// value: the mean of the last 10 readings, so single-sample noise spikes do not
+// become the session's peak.
+double filteredKg() {
+  return (meanRaw() - offset) / countsPerKg;
+}
+
 const char* sensorStatus() {
   if (!sensorFresh || millis() - lastReading >= sampleTimeoutMs) return "sensor_error";
   if (!countsPerKg || !limitKg) return "uncalibrated";
-  double kg = (rawWindow[(rawIndex + 9) % 10] - offset) / countsPerKg;
-  if (kg > limitKg) return "over_range";
+  // A full-scale HX711 reading means the load is beyond what the ADC can measure.
+  // In the loading direction that is an overload, not a sensor fault.
+  if (saturated) return (lastRaw - offset) / countsPerKg > 0 ? "over_range" : "sensor_error";
+  if (!rawCount) return "sensor_error";
+  if (filteredKg() > limitKg) return "over_range";
   return "ok";
 }
 
@@ -149,7 +190,7 @@ void writeSample(uint32_t now, bool newReading) {
   bool valid = strcmp(status, "ok") == 0;
   if (now == lastWritten || (!newReading &&
       (strcmp(status, "sensor_error") != 0 || now - lastWritten < sampleTimeoutMs))) return;
-  String load = valid ? String((rawWindow[(rawIndex + 9) % 10] - offset) / countsPerKg, 3) : "";
+  String load = valid ? String(filteredKg(), 3) : "";
   String row = rowPrefix + String(now - startedMs) + "," + load + rowSuffix + status + "\r\n";
   if (recording.print(row) != row.length() || recording.getWriteError()) {
     stopWithError("เขียน SD ไม่สำเร็จ การบันทึกหยุดแล้ว");
@@ -240,7 +281,7 @@ void setupRoutes() {
     web.send(200, "application/json", result);
   });
   web.on("/api/clock", HTTP_POST, [] {
-    if (!idle()) return;
+    if (!idle() || !pinAccepted()) return;
     if (!setPhoneClock(web.arg("epoch"))) {
       reply(400, "ตรวจเวลาบนมือถือ");
       return;
@@ -249,8 +290,8 @@ void setupRoutes() {
     reply(200, "ตั้งเวลาจากมือถือแล้ว");
   });
   web.on("/api/tare", HTTP_POST, [] {
-    if (!idle()) return;
-    if (rawCount < 10 || strcmp(sensorStatus(), "sensor_error") == 0) {
+    if (!idle() || !pinAccepted()) return;
+    if (rawCount < 10 || saturated || strcmp(sensorStatus(), "sensor_error") == 0) {
       reply(409, "รอให้เซ็นเซอร์อ่านค่าได้ก่อน");
       return;
     }
@@ -263,9 +304,9 @@ void setupRoutes() {
     reply(200, "ตั้งศูนย์แล้ว");
   });
   web.on("/api/calibrate", HTTP_POST, [] {
-    if (!idle()) return;
+    if (!idle() || !pinAccepted()) return;
     double kg;
-    if (!settings.isKey("offset") || rawCount < 10 ||
+    if (!settings.isKey("offset") || rawCount < 10 || saturated ||
         strcmp(sensorStatus(), "sensor_error") == 0 ||
         !numberArg(web.arg("kg"), kg) || kg <= 0 || abs(meanRaw() - offset) < 100) {
       reply(400, "ตั้งศูนย์ก่อน แล้ววางตุ้มน้ำหนักให้นิ่งเพื่อสอบเทียบ");
@@ -280,7 +321,7 @@ void setupRoutes() {
     reply(200, "สอบเทียบแล้ว");
   });
   web.on("/api/limit", HTTP_POST, [] {
-    if (!idle()) return;
+    if (!idle() || !pinAccepted()) return;
     double next;
     if (!numberArg(web.arg("kg"), next) || next <= 0 || next > 200) {
       reply(400, "ระบุพิกัดที่ทดสอบแล้วระหว่าง 0 ถึง 200 kg");
@@ -300,8 +341,10 @@ void setupRoutes() {
       if (recording.getWriteError()) stopWithError("บันทึกลง SD ไม่สำเร็จ");
       else recording.close();
     }
-    reply(recordingError.isEmpty() ? 200 : 507,
-        recordingError.isEmpty() ? "หยุดบันทึกแล้ว" : recordingError.c_str());
+    // Report an SD error once, then clear it so later presses do not repeat it.
+    const String error = recordingError;
+    recordingError = "";
+    reply(error.isEmpty() ? 200 : 507, error.isEmpty() ? "หยุดบันทึกแล้ว" : error.c_str());
   });
   web.on("/api/files", HTTP_GET, [] {
     if (!idle()) return;
@@ -365,10 +408,14 @@ void loop() {
   bool read = scale.is_ready();
   if (read) {
     int32_t raw = scale.read();
-    sensorFresh = raw > -8388608 && raw < 8388607;
-    if (sensorFresh) {
-      if (now - lastReading >= sampleTimeoutMs) rawCount = rawIndex = 0;
-      lastReading = now;
+    if (now - lastReading >= sampleTimeoutMs) rawCount = rawIndex = 0;
+    sensorFresh = true;
+    lastReading = now;
+    lastRaw = raw;
+    // Full-scale readings say only that the load is out of range: keep them out
+    // of the averaging window and let sensorStatus() report them.
+    saturated = raw <= -8388608 || raw >= 8388607;
+    if (!saturated) {
       if (rawCount < 10) ++rawCount;
       rawWindow[rawIndex] = raw;
       rawIndex = (rawIndex + 1) % 10;

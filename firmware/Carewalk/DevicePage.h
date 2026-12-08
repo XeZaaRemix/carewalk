@@ -36,6 +36,7 @@ output{display:block;font-size:2.5rem;font-weight:700}a{color:#07665d;display:bl
 </section>
 <section>
   <h2>ตั้งค่าเครื่อง</h2>
+  <label>PIN ตั้งค่าเครื่อง <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="16"></label>
   <button id="clock">ตั้งเวลาจากมือถือ</button>
   <button id="tare">ตั้งศูนย์ขณะแท่นว่าง</button>
   <form id="calibrate">
@@ -67,12 +68,13 @@ for (const [id,path] of [["session","start"],["calibrate","calibrate"],["limit",
     event.preventDefault();
     const body = new URLSearchParams(new FormData(event.target));
     if (path === "start") body.set("epoch", Math.floor(Date.now() / 1000));
+    else body.set("pin", el("pin").value);
     send("/api/" + path, body);
   });
 }
 el("stop").onclick = async () => { await send("/api/stop"); refresh(); };
-el("tare").onclick = () => send("/api/tare");
-el("clock").onclick = () => send("/api/clock", new URLSearchParams({epoch:Math.floor(Date.now()/1000)}));
+el("tare").onclick = () => send("/api/tare", new URLSearchParams({pin:el("pin").value}));
+el("clock").onclick = () => send("/api/clock", new URLSearchParams({epoch:Math.floor(Date.now()/1000), pin:el("pin").value}));
 async function refresh() {
   try {
     const response = await fetch("/api/files");
