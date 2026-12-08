@@ -87,7 +87,9 @@ export function parseSessionCsv(csv) {
     if (record.length !== columns.length || !metadataMatches ||
         !Number.isSafeInteger(elapsedMs) || elapsedMs <= previousElapsed ||
         !["ok", "over_range", "sensor_error"].includes(status) ||
-        (status === "ok" ? !Number.isFinite(loadKg) || loadKg < 0 : record[6] !== "")) {
+        // The firmware writes small negative loads (tare drift while the foot is lifted),
+        // so negative values are valid readings and must not reject the file.
+        (status === "ok" ? !Number.isFinite(loadKg) : record[6] !== "")) {
       throw new Error(`ข้อมูลตัวอย่างลำดับที่ ${index + 1} ไม่ถูกต้อง`);
     }
     previousElapsed = elapsedMs;
