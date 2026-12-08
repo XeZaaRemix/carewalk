@@ -160,11 +160,11 @@ int32_t meanRaw() {
   return rawCount ? total / rawCount : 0;
 }
 
-// The load shown on the phone and the load written to the CSV are the same
-// value: the mean of the last 10 readings, so single-sample noise spikes do not
-// become the session's peak.
-double filteredKg() {
-  return (meanRaw() - offset) / countsPerKg;
+// The CSV records each raw reading, unfiltered, so the file shows exactly when
+// and how hard the participant loaded the foot. Only the live value on the
+// phone uses the 10-reading mean (meanRaw) to stay readable.
+double latestKg() {
+  return (rawWindow[(rawIndex + 9) % 10] - offset) / countsPerKg;
 }
 
 const char* sensorStatus() {
@@ -174,7 +174,7 @@ const char* sensorStatus() {
   // In the loading direction that is an overload, not a sensor fault.
   if (saturated) return (lastRaw - offset) / countsPerKg > 0 ? "over_range" : "sensor_error";
   if (!rawCount) return "sensor_error";
-  if (filteredKg() > limitKg) return "over_range";
+  if (latestKg() > limitKg) return "over_range";
   return "ok";
 }
 
@@ -190,7 +190,7 @@ void writeSample(uint32_t now, bool newReading) {
   bool valid = strcmp(status, "ok") == 0;
   if (now == lastWritten || (!newReading &&
       (strcmp(status, "sensor_error") != 0 || now - lastWritten < sampleTimeoutMs))) return;
-  String load = valid ? String(filteredKg(), 3) : "";
+  String load = valid ? String(latestKg(), 3) : "";
   String row = rowPrefix + String(now - startedMs) + "," + load + rowSuffix + status + "\r\n";
   if (recording.print(row) != row.length() || recording.getWriteError()) {
     stopWithError("เขียน SD ไม่สำเร็จ การบันทึกหยุดแล้ว");
