@@ -62,6 +62,17 @@ bool sdReady, rtcReady, timeReady, sensorFresh, saturated;
 uint32_t lastPinFailure;
 bool pinFailed;
 
+// The last readings, raw like the CSV, for the live chart on the phone.
+// Each has a sequence number so the page asks only for readings it lacks.
+struct LivePoint {
+  uint32_t seq, ms;
+  float kg;        // NAN when the reading has no load value
+  uint8_t status;  // 0 ok, 1 over_range, 2 sensor_error, 3 uncalibrated
+};
+constexpr uint16_t liveSize = 200;
+LivePoint live[liveSize];
+uint32_t liveSeq;
+
 bool filenameChar(char ch) {
   return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') ||
       (ch >= 'A' && ch <= 'Z') || ch == '_' || ch == '-';
@@ -178,6 +189,14 @@ const char* sensorStatus() {
   return "ok";
 }
 
+void pushLive(uint32_t now) {
+  const char* status = sensorStatus();
+  uint8_t code = strcmp(status, "ok") == 0 ? 0 : strcmp(status, "over_range") == 0 ? 1 :
+      strcmp(status, "sensor_error") == 0 ? 2 : 3;
+  const uint32_t seq = ++liveSeq;
+  live[seq % liveSize] = {seq, now, code == 0 ? static_cast<float>(latestKg()) : NAN, code};
+}
+
 void stopWithError(const char* message) {
   recording.close();
   recordingError = message;
@@ -277,6 +296,30 @@ void setupRoutes() {
     String result = String("{\"load\":") + load + ",\"recording\":" +
         (recording ? "true" : "false") + ",\"sd\":" + (sdReady ? "true" : "false") +
         ",\"clock\":" + (timeReady ? "true" : "false") + ",\"sensor\":\"" + status + "\"}";
+    web.sendHeader("Cache-Control", "no-store");
+    web.send(200, "application/json", result);
+  });
+  // Live chart data: readings newer than ?after=<seq>, plus the device state.
+  web.on("/api/live", HTTP_GET, [] {
+    const uint32_t oldest = liveSeq > liveSize ? liveSeq - liveSize + 1 : 1;
+    uint32_t after = strtoul(web.arg("after").c_str(), nullptr, 10);
+    if (after > liveSeq) after = 0;  // the page is ahead: this device restarted
+    const char* status = sensorStatus();
+    String result;
+    result.reserve(256 + 24 * (liveSeq - max(after, oldest - 1)));
+    result += String("{\"seq\":") + liveSeq + ",\"load\":" +
+        (strcmp(status, "ok") == 0 ? String((meanRaw() - offset) / countsPerKg, 3) : String("null")) +
+        ",\"recording\":" + (recording ? "true" : "false") +
+        ",\"recordingMs\":" + (recording ? millis() - startedMs : 0) +
+        ",\"sd\":" + (sdReady ? "true" : "false") + ",\"clock\":" + (timeReady ? "true" : "false") +
+        ",\"sensor\":\"" + status + "\",\"samples\":[";
+    for (uint32_t seq = max(after + 1, oldest); seq <= liveSeq && seq; ++seq) {
+      const LivePoint& point = live[seq % liveSize];
+      if (seq != max(after + 1, oldest)) result += ',';
+      result += String("[") + point.ms + "," + (isnan(point.kg) ? String("null") : String(point.kg, 3)) +
+          "," + point.status + "]";
+    }
+    result += "]}";
     web.sendHeader("Cache-Control", "no-store");
     web.send(200, "application/json", result);
   });
@@ -420,6 +463,7 @@ void loop() {
       rawWindow[rawIndex] = raw;
       rawIndex = (rawIndex + 1) % 10;
     }
+    pushLive(now);
   }
   writeSample(now, read);
   web.handleClient();
