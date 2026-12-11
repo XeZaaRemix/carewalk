@@ -123,6 +123,7 @@ let points = [];           // [deviceMs, kg|null, status]  status: 0 ok, 1 over_
 let lastSeq = 0, mode = "scroll", spanMs = 30000;
 let newestT = 0, newestAt = 0;  // device time of the newest sample, and when it arrived (performance.now)
 const delayMs = 300;            // draw slightly behind the data so the trace moves smoothly between polls
+const zeroBandKg = 0.2;         // the readout shows 0.0 for tare noise within ±0.2 kg
 
 async function send(path, body = new URLSearchParams()) {
   try {
@@ -280,8 +281,8 @@ async function poll() {
       points = points.filter(([t]) => newestT - t <= 31000);
     }
     const out = el("load");
-    // Show tare noise around zero as 0.0 rather than -0.0.
-    out.firstChild.textContent = data.load === null ? "--.-" : (Math.abs(data.load) < 0.05 ? 0 : data.load).toFixed(1);
+    // Readout only: the chart and the CSV keep the measured values.
+    out.firstChild.textContent = data.load === null ? "--.-" : (Math.abs(data.load) < zeroBandKg ? 0 : data.load).toFixed(1);
     out.classList.toggle("alarm", data.sensor === "over_range");
     el("rec").classList.toggle("on", data.recording);
     el("elapsed").textContent = minutes(data.recordingMs || 0);

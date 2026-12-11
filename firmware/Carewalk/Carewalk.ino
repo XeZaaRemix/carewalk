@@ -304,18 +304,19 @@ void setupRoutes() {
     const uint32_t oldest = liveSeq > liveSize ? liveSeq - liveSize + 1 : 1;
     uint32_t after = strtoul(web.arg("after").c_str(), nullptr, 10);
     if (after > liveSeq) after = 0;  // the page is ahead: this device restarted
+    const uint32_t first = after + 1 > oldest ? after + 1 : oldest;
     const char* status = sensorStatus();
     String result;
-    result.reserve(256 + 24 * (liveSeq - max(after, oldest - 1)));
+    result.reserve(256 + 24 * (liveSeq + 1 - first));
     result += String("{\"seq\":") + liveSeq + ",\"load\":" +
         (strcmp(status, "ok") == 0 ? String((meanRaw() - offset) / countsPerKg, 3) : String("null")) +
         ",\"recording\":" + (recording ? "true" : "false") +
         ",\"recordingMs\":" + (recording ? millis() - startedMs : 0) +
         ",\"sd\":" + (sdReady ? "true" : "false") + ",\"clock\":" + (timeReady ? "true" : "false") +
         ",\"sensor\":\"" + status + "\",\"samples\":[";
-    for (uint32_t seq = max(after + 1, oldest); seq <= liveSeq && seq; ++seq) {
+    for (uint32_t seq = first; seq <= liveSeq; ++seq) {
       const LivePoint& point = live[seq % liveSize];
-      if (seq != max(after + 1, oldest)) result += ',';
+      if (seq != first) result += ',';
       result += String("[") + point.ms + "," + (isnan(point.kg) ? String("null") : String(point.kg, 3)) +
           "," + point.status + "]";
     }
