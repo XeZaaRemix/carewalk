@@ -298,6 +298,33 @@ void beginSession() {
   else reply(507, recordingError.c_str());
 }
 
+// Erases the SD card and makes a fresh FAT file system. The SD library only
+// formats a card it finds empty, so a card that mounts has sector 0 (its
+// partition table or boot sector) zeroed first; a card that will not mount at
+// all, such as an exFAT card, goes straight to the formatter. Cards are never
+// formatted anywhere else: SD.begin() elsewhere keeps format_if_empty off.
+bool formatCard() {
+  if (recording) return false;
+  SD.end();
+  sdReady = false;
+  if (SD.begin(sdCs)) {
+    static uint8_t blank[512];  // one zeroed sector
+    const bool wiped = SD.writeRAW(blank, 0);
+    SD.end();
+    if (!wiped) return false;
+  }
+#ifdef CONFIG_FREERTOS_UNICORE
+  // On a single-core chip (C3) formatting blocks the idle task for longer than
+  // the task watchdog allows, and the Arduino core resets the chip on that.
+  disableCore0WDT();
+#endif
+  sdReady = SD.begin(sdCs, SPI, 4000000, "/sd", 5, true);
+#ifdef CONFIG_FREERTOS_UNICORE
+  enableCore0WDT();
+#endif
+  return sdReady;
+}
+
 void setupRoutes() {
   web.on("/", HTTP_GET, [] { web.send(200, "text/html; charset=utf-8", devicePage); });
   web.on("/api/status", HTTP_GET, [] {
@@ -387,6 +414,16 @@ void setupRoutes() {
     }
     limitKg = next;
     reply(200, "บันทึกพิกัดแล้ว");
+  });
+  web.on("/api/format", HTTP_POST, [] {
+    if (!idle() || !pinAccepted()) return;
+    // The page sends this only after the user types the confirmation word.
+    if (web.arg("confirm") != "format") {
+      reply(400, "ยืนยันการฟอร์แมตก่อน");
+      return;
+    }
+    if (formatCard()) reply(200, "ฟอร์แมตการ์ดแล้ว พร้อมบันทึก");
+    else reply(503, "ฟอร์แมตไม่สำเร็จ ตรวจว่าเสียบการ์ดแน่นและต่อสายถูกต้อง แล้วลองใหม่");
   });
   web.on("/api/start", HTTP_POST, beginSession);
   web.on("/api/stop", HTTP_POST, [] {

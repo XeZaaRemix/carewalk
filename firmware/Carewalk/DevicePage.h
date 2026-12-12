@@ -23,6 +23,10 @@ button{background:var(--btn);color:#eafff4;border:0;border-radius:.4rem;padding:
 button:disabled{opacity:.35}
 #stop{background:var(--stop)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
+.danger{margin-top:1rem;border-top:1px solid var(--edge);padding-top:.6rem}
+.danger summary{cursor:pointer;color:var(--muted)}
+.danger p{color:var(--muted);font-size:.9rem;margin:.5rem 0}
+#format{background:var(--stop)}
 #files a{display:block;color:#5fe0a0;padding:.35rem 0;font-family:ui-monospace,monospace;font-size:.9rem}
 #message{margin:-.3rem 0 1rem;color:var(--muted)}#message:empty{display:none}
 
@@ -115,6 +119,13 @@ canvas{display:block;width:100%;height:16rem;margin-top:.5rem}
   <h2>ดาวน์โหลด CSV จาก SD</h2>
   <button id="refresh">อัปเดตรายการไฟล์</button>
   <div id="files"></div>
+  <details class="danger">
+    <summary>ฟอร์แมตการ์ด SD</summary>
+    <p>ลบทุกไฟล์บนการ์ด รวมถึงไฟล์ CSV ทั้งหมด และกู้คืนไม่ได้ แล้วเตรียมการ์ดใหม่ให้พร้อมบันทึก ดาวน์โหลดไฟล์ที่ต้องการเก็บก่อน</p>
+    <p>ใช้ PIN ในหัวข้อตั้งค่าเครื่อง การฟอร์แมตใช้เวลาประมาณ 1–2 นาที ระหว่างนั้นกราฟจะหยุด ห้ามถอดไฟหรือถอดการ์ด</p>
+    <button type="button" id="format">ฟอร์แมตการ์ด</button>
+    <p id="format-status" role="status"></p>
+  </details>
 </section>
 
 <script>
@@ -128,9 +139,9 @@ const zeroBandKg = 0.2;         // the readout shows 0.0 for tare noise within �
 async function send(path, body = new URLSearchParams()) {
   try {
     const response = await fetch(path, {method:"POST", body});
-    el("message").textContent = await response.text();
+    return el("message").textContent = await response.text();
   } catch {
-    el("message").textContent = "เชื่อมต่อเครื่องไม่ได้";
+    return el("message").textContent = "เชื่อมต่อเครื่องไม่ได้";
   }
 }
 for (const [id,path] of [["session","start"],["calibrate","calibrate"],["limit","limit"]]) {
@@ -162,6 +173,24 @@ async function refresh() {
   }
 }
 el("refresh").onclick = refresh;
+el("format").onclick = async () => {
+  const status = el("format-status"), pin = el("pin").value;
+  if (!pin) {
+    status.textContent = "ใส่ PIN ในหัวข้อตั้งค่าเครื่องก่อน";
+    return;
+  }
+  const answer = prompt("ไฟล์ทั้งหมดบนการ์ดจะถูกลบและกู้คืนไม่ได้\nพิมพ์คำว่า ฟอร์แมต เพื่อยืนยัน");
+  if (answer === null) return;
+  if (answer.trim() !== "ฟอร์แมต") {
+    status.textContent = "คำยืนยันไม่ตรง ยังไม่ได้ฟอร์แมต";
+    return;
+  }
+  el("format").disabled = true;
+  status.textContent = "กำลังฟอร์แมต… ห้ามถอดไฟหรือถอดการ์ด";
+  status.textContent = await send("/api/format", new URLSearchParams({pin, confirm:"format"}));
+  el("format").disabled = false;
+  refresh();
+};
 
 for (const button of document.querySelectorAll(".seg button")) {
   button.onclick = () => {
