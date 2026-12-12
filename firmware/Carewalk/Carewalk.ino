@@ -32,10 +32,11 @@ constexpr uint8_t rtcSda = 8, rtcScl = 9;
 constexpr bool useRtc = false;
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
 // ESP32-C3 SuperMini. Keeps clear of strapping pins 2, 8 and 9 (GPIO8 also
-// drives the onboard LED) and of GPIO20/21 (UART0). SD uses the default SPI
-// pins. The RTC is optional: without it the phone sets the clock on Start.
-constexpr uint8_t hxData = 3, hxClock = 10;
-constexpr uint8_t sdClock = 4, sdMiso = 5, sdMosi = 6, sdCs = 7;
+// drives the onboard LED) and of GPIO20/21 (UART0). The SD pins sit in one
+// row (5, 6, 7, 10) and HX711/RTC in the other (0, 1, 3, 4); the C3 routes
+// SPI to any pin. The RTC is optional: without it the phone sets the clock.
+constexpr uint8_t hxData = 3, hxClock = 4;
+constexpr uint8_t sdClock = 6, sdMiso = 5, sdMosi = 7, sdCs = 10;
 constexpr uint8_t rtcSda = 0, rtcScl = 1;
 constexpr bool useRtc = true;
 #elif defined(CONFIG_IDF_TARGET_ESP32)
