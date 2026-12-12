@@ -30,6 +30,14 @@ constexpr uint8_t hxData = 4, hxClock = 5;
 constexpr uint8_t sdClock = 12, sdMiso = 13, sdMosi = 11, sdCs = 10;
 constexpr uint8_t rtcSda = 8, rtcScl = 9;
 constexpr bool useRtc = false;
+#elif defined(CONFIG_IDF_TARGET_ESP32C3)
+// ESP32-C3 SuperMini. Keeps clear of strapping pins 2, 8 and 9 (GPIO8 also
+// drives the onboard LED) and of GPIO20/21 (UART0). SD uses the default SPI
+// pins. The RTC is optional: without it the phone sets the clock on Start.
+constexpr uint8_t hxData = 3, hxClock = 10;
+constexpr uint8_t sdClock = 4, sdMiso = 5, sdMosi = 6, sdCs = 7;
+constexpr uint8_t rtcSda = 0, rtcScl = 1;
+constexpr bool useRtc = true;
 #elif defined(CONFIG_IDF_TARGET_ESP32)
 // ESP32-WROOM DevKit.
 constexpr uint8_t hxData = 32, hxClock = 33;
@@ -37,7 +45,7 @@ constexpr uint8_t sdClock = 18, sdMiso = 19, sdMosi = 23, sdCs = 13;
 constexpr uint8_t rtcSda = 21, rtcScl = 22;
 constexpr bool useRtc = true;
 #else
-#error "Select ESP32 Dev Module or ESP32S3 Dev Module in Arduino IDE."
+#error "Select ESP32 Dev Module, ESP32C3 Dev Module or ESP32S3 Dev Module in Arduino IDE."
 #endif
 
 constexpr uint32_t sampleTimeoutMs = 750;
@@ -442,6 +450,11 @@ void setup() {
 
   WiFi.mode(WIFI_AP);
   WiFi.softAP(wifiName, wifiPassword);
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+  // Many C3 SuperMini boards have a weak antenna layout and drop Wi-Fi at full
+  // power; a lower transmit power is the common fix and still covers a room.
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
   Serial.println(WiFi.softAPIP());
   setupRoutes();
   web.begin();
