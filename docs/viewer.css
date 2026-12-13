@@ -25,3 +25,4 @@ details { margin-top: 1rem; }
 .table-wrap { overflow: auto; max-height: 24rem; }
 table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
 th, td { text-align: left; padding: .55rem; border-bottom: 1px solid #d9e4e4; }
+#table-more { margin-top: .75rem; font: inherit; background: #07665d; color: white; padding: .6rem 1rem; border: 0; border-radius: .4rem; cursor: pointer; }
