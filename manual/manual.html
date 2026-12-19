@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>คู่มือการใช้งาน Carewalk</title>
+<link rel="stylesheet" href="fonts/local.css">
+<style>
+@page { size: A4; margin: 18mm 16mm 20mm; }
+:root { --ink:#172d37; --muted:#4e6670; --brand:#0b6e63; --brand-d:#084c45; --soft:#e6f2ef; --line:#cfdedb;
+        --warn:#b5451b; --warn-soft:#fbeee8; --note:#f4f8f7; }
+* { box-sizing: border-box; }
+html { font-family: "Sarabun", "Loma", sans-serif; font-size: 11.5pt; line-height: 1.6; color: var(--ink); }
+body { margin: 0; }
+h1, h2, h3, .cover-title, .step b, .box b { font-family: "Noto Sans Thai", "Sarabun", sans-serif; }
+h1 { font-size: 21pt; color: var(--brand-d); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--brand); line-height: 1.35; }
+h1 .num { color: var(--brand); margin-right: 3mm; }
+h2 { font-size: 14pt; color: var(--brand-d); margin: 7mm 0 2mm; line-height: 1.35; }
+h3 { font-size: 12pt; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 2.5mm; }
+.chapter { break-before: page; padding-top: 3mm; }
+table.compact { font-size: 9.8pt; } table.compact th, table.compact td { padding: 1.1mm 2mm; }
+.keep { break-inside: avoid; }
+ol, ul { margin: 0 0 3mm; padding-left: 7mm; }
+li { margin-bottom: 1.2mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 10.5pt; break-inside: auto; }
+th, td { border: 1px solid var(--line); padding: 1.6mm 2.4mm; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+tr { break-inside: avoid; }
+.ui { font-weight: 700; color: var(--brand-d); }
+.kbd { font-family: "Sarabun"; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 1.2mm; padding: 0 1.5mm; background: #fff; white-space: nowrap; }
+.mono { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 10pt; }
+.callout { border-left: 4px solid var(--brand); background: var(--note); padding: 2.5mm 4mm; margin: 3mm 0 4mm; border-radius: 0 2mm 2mm 0; break-inside: avoid; }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+.callout b:first-child { display: block; margin-bottom: .5mm; }
+figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 2mm; }
+figcaption { font-size: 9.5pt; color: var(--muted); margin-top: 1.5mm; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
+.two figure { margin-top: 0; }
+.phone img { width: 62mm; }
+
+/* Cover */
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover-band { background: linear-gradient(135deg, var(--brand-d), var(--brand)); color: #fff; border-radius: 4mm; padding: 16mm 14mm; }
+.cover-title { font-size: 34pt; font-weight: 700; line-height: 1.2; margin: 0; }
+.cover-sub { font-size: 15pt; margin-top: 4mm; opacity: .95; }
+.cover-for { margin-top: 10mm; font-size: 11.5pt; opacity: .9; }
+.cover-wave { margin: 10mm 0; }
+.cover-meta { color: var(--muted); font-size: 10.5pt; border-top: 1px solid var(--line); padding-top: 4mm; }
+
+/* Fill-in card */
+.card { border: 2px solid var(--brand); border-radius: 3mm; padding: 4mm 6mm; margin: 4mm 0 6mm; break-inside: avoid; }
+.card h3 { margin-top: 0; color: var(--brand-d); }
+.card table { margin: 0; }
+.card td { border: 0; border-bottom: 1px dotted var(--line); padding: 2mm 1mm; }
+.card td:first-child { width: 46mm; color: var(--muted); }
+.blank { display: inline-block; min-width: 55mm; border-bottom: 1px solid var(--ink); }
+
+/* TOC */
+.toc ol { list-style: none; padding: 0; columns: 1; }
+.toc li { border-bottom: 1px dotted var(--line); padding: 1.6mm 0; margin: 0; }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc .n { display: inline-block; width: 10mm; color: var(--brand); font-weight: 700; }
+
+/* Diagram boxes */
+.flow { display: flex; align-items: stretch; gap: 0; margin: 4mm 0; break-inside: avoid; }
+.box { flex: 1; border: 2px solid var(--brand); border-radius: 3mm; padding: 3mm; background: #fff; font-size: 10pt; line-height: 1.45; text-align: center; }
+.box b { display: block; font-size: 11pt; color: var(--brand-d); margin-bottom: 1mm; }
+.box .ico { font-size: 20pt; line-height: 1; margin-bottom: 1mm; color: var(--brand); }
+.box.alt { border-color: #3d6f9e; } .box.alt b, .box.alt .ico { color: #2c5682; }
+.box.web { border-color: #7a52a6; } .box.web b, .box.web .ico { color: #5d3a86; }
+.arrow { flex: 0 0 13mm; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 8.5pt; text-align: center; line-height: 1.3; }
+.arrow::before { content: "→"; font-size: 18pt; color: var(--brand); line-height: 1; }
+.arrow.both::before { content: "⇄"; }
+.privacy { margin-top: 2mm; text-align: center; font-size: 10pt; color: var(--brand-d); background: var(--soft); border-radius: 2mm; padding: 2mm; }
+
+/* Workflow */
+.lane { border: 1px solid var(--line); border-radius: 3mm; margin: 0 0 4mm; break-inside: avoid; overflow: hidden; }
+.lane-head { background: var(--soft); padding: 1.8mm 4mm; font-weight: 700; font-family: "Noto Sans Thai"; color: var(--brand-d); display: flex; justify-content: space-between; }
+.lane-head span { font-family: "Sarabun"; font-weight: 400; color: var(--muted); font-size: 10pt; }
+.steps { display: flex; flex-wrap: wrap; gap: 3mm 0; padding: 3.5mm 3mm; align-items: stretch; }
+.step { position: relative; flex: 0 0 25%; padding: 0 3.5mm; }
+.step > div { border: 1.5px solid var(--brand); border-radius: 2.5mm; padding: 2mm 2.5mm; height: 100%; font-size: 9.5pt; line-height: 1.4; background: #fff; }
+.step b { display: block; font-size: 10pt; color: var(--brand-d); }
+.step .k { display: inline-block; width: 5.5mm; height: 5.5mm; border-radius: 50%; background: var(--brand); color: #fff; text-align: center; font-size: 8.5pt; line-height: 5.5mm; margin-right: 1mm; font-family: "Sarabun"; font-weight: 700; }
+.step:not(:last-child)::after { content: "›"; position: absolute; right: -1.2mm; top: 40%; color: var(--brand); font-size: 15pt; line-height: 1; }
+.step.warn > div { border-color: var(--warn); } .step.warn b { color: var(--warn); } .step.warn .k { background: var(--warn); }
+
+/* Parts diagram */
+.parts { display: grid; grid-template-columns: 1fr 9mm 1fr 9mm 1.15fr 9mm 1fr; align-items: center; margin: 4mm 0 2mm; break-inside: avoid; }
+.parts .box { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.parts .arr { text-align: center; color: var(--brand); font-size: 16pt; }
+.power { display: grid; grid-template-columns: 1fr 9mm 1fr 9mm 1.15fr 9mm 1fr; margin-bottom: 4mm; }
+.power .box { grid-column: 5; border-style: dashed; border-color: #b07d1a; } .power .box b { color: #8a5f0c; }
+.up { grid-column: 5; text-align: center; color: #b07d1a; font-size: 14pt; line-height: 1; }
+</style>
+</head>
+<body>
+
+<!-- ============ Cover ============ -->
+<section class="cover">
+  <div>
+    <div class="cover-band">
+      <p class="cover-title">Carewalk</p>
+      <div class="cover-sub">คู่มือการใช้งานระบบวัดแรงลงเท้า<br>เครื่องวัด · หน้าเครื่องบนมือถือ · เว็บดูประวัติ</div>
+      <div class="cover-for">สำหรับนักกายภาพบำบัด ผู้ดูแล และผู้ดูแลระบบของหน่วยงาน</div>
+    </div>
+    <svg class="cover-wave" viewBox="0 0 600 90" width="100%" height="34mm" aria-hidden="true">
+      <polyline fill="none" stroke="#0b6e63" stroke-width="3" stroke-linejoin="round"
+        points="0,80 30,80 45,25 60,15 75,30 90,80 130,80 145,20 160,8 175,26 190,80 230,80 245,30 260,18 275,34 290,80 330,80 345,14 360,4 375,22 390,80 430,80 445,22 460,12 475,28 490,80 530,80 545,26 560,16 575,30 590,80 600,80"/>
+      <line x1="0" x2="600" y1="38" y2="38" stroke="#0b6e63" stroke-dasharray="6 6" opacity=".5"/>
+    </svg>
+  </div>
+  <div class="cover-meta">ฉบับวันที่ 19 ธันวาคม 2569 · ใช้กับเครื่องรุ่น ESP32-C3 SuperMini<br>
+    เครื่องนี้เป็นอุปกรณ์ช่วยฝึกและบันทึกข้อมูล ไม่ใช่เครื่องมือแพทย์สำหรับวินิจฉัยโรค</div>
+</section>
+
+<!-- ============ Info + TOC ============ -->
+<section class="chapter">
+  <div class="card">
+    <h3>ข้อมูลเครื่องของหน่วยงาน (ผู้ดูแลระบบกรอก)</h3>
+    <table>
+      <tr><td>ชื่อ Wi-Fi ของเครื่อง</td><td><b>Carewalk</b></td></tr>
+      <tr><td>รหัส Wi-Fi</td><td><span class="blank">&nbsp;</span></td></tr>
+      <tr><td>หน้าเครื่อง (เปิดในมือถือ)</td><td><b class="mono">http://192.168.4.1</b></td></tr>
+      <tr><td>เว็บดูประวัติ</td><td><b class="mono">https://xezaaremix.github.io/carewalk/</b></td></tr>
+      <tr><td>PIN ตั้งค่าเครื่อง</td><td>เฉพาะผู้ดูแลระบบ · ไม่ต้องเขียนไว้ในเอกสารนี้</td></tr>
+      <tr><td>ผู้ดูแลระบบ / ติดต่อ</td><td><span class="blank">&nbsp;</span></td></tr>
+    </table>
+  </div>
+
+  <div class="toc">
+    <h1>สารบัญ</h1>
+    <ol>
+      <li><a href="#c1"><span class="n">1</span>รู้จัก Carewalk</a></li>
+      <li><a href="#c2"><span class="n">2</span>ส่วนประกอบของอุปกรณ์</a></li>
+      <li><a href="#c3"><span class="n">3</span>ขั้นตอนการทำงานทั้งระบบ (เวิร์กโฟลว์)</a></li>
+      <li><a href="#c4"><span class="n">4</span>เชื่อมต่อมือถือกับเครื่อง</a></li>
+      <li><a href="#c5"><span class="n">5</span>ตั้งค่าเครื่องครั้งแรก (ผู้ดูแลระบบ)</a></li>
+      <li><a href="#c6"><span class="n">6</span>บันทึกการวัด</a></li>
+      <li><a href="#c7"><span class="n">7</span>ดาวน์โหลดไฟล์ และฟอร์แมตการ์ด SD</a></li>
+      <li><a href="#c8"><span class="n">8</span>เว็บดูประวัติการลงน้ำหนัก</a></li>
+      <li><a href="#c9"><span class="n">9</span>ข้อความแจ้งเตือนและวิธีแก้</a></li>
+      <li><a href="#c10"><span class="n">10</span>ความปลอดภัยของข้อมูลผู้ป่วย</a></li>
+      <li><a href="#c11"><span class="n">11</span>การดูแลเครื่อง และคำถามที่พบบ่อย</a></li>
+      <li><a href="#cA"><span class="n">ก</span>ภาคผนวก: แผนผังการต่อสาย (สำหรับช่างซ่อม)</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="chapter" id="c1">
+  <h1><span class="num">1</span>รู้จัก Carewalk</h1>
+  <p>Carewalk เป็นแท่นวัดแรงที่ผู้เข้ารับการบำบัดลงน้ำหนักบนเท้าข้างที่ฝึก ระหว่างฝึก นักกายภาพบำบัดดู<strong>กราฟแรงแบบเรียลไทม์</strong>บนมือถือได้ทันที และเครื่องบันทึกค่าทุกค่าลง<strong>การ์ด SD</strong> เป็นไฟล์ CSV หนึ่งไฟล์ต่อหนึ่งรอบการวัด ภายหลังเปิดไฟล์เหล่านี้ใน<strong>เว็บดูประวัติ</strong>เพื่อดูแรงสูงสุดและความคืบหน้าในแต่ละวัน</p>
+
+  <h2>ภาพรวมระบบ</h2>
+  <div class="flow">
+    <div class="box"><div class="ico">⬒</div><b>แท่นวัด</b>ผู้ป่วยเหยียบแท่น<br>เซ็นเซอร์ใต้แท่นวัดแรง</div>
+    <div class="arrow">สาย<br>เซ็นเซอร์</div>
+    <div class="box"><div class="ico">▣</div><b>เครื่อง Carewalk</b>อ่านค่าแรง<br>บันทึกลงการ์ด SD<br>ปล่อย Wi-Fi ของตัวเอง</div>
+    <div class="arrow both">Wi-Fi<br>Carewalk</div>
+    <div class="box alt"><div class="ico">▯</div><b>มือถือ / แท็บเล็ต</b>หน้าเครื่อง 192.168.4.1<br>เริ่ม/หยุดบันทึก<br>ดูกราฟสด · ดาวน์โหลดไฟล์</div>
+    <div class="arrow">ไฟล์<br>CSV</div>
+    <div class="box web"><div class="ico">▭</div><b>เว็บดูประวัติ</b>เปิดบนคอมหรือมือถือ<br>กราฟรายครั้ง<br>สรุปรายชั่วโมง/รายวัน</div>
+  </div>
+  <div class="privacy">ไม่ต้องใช้อินเทอร์เน็ตตอนวัด · ไฟล์ผู้ป่วยไม่ถูกส่งขึ้นอินเทอร์เน็ต เว็บดูประวัติอ่านไฟล์ในเครื่องที่เปิดเท่านั้น</div>
+
+  <h2>ระบบนี้ทำอะไรได้บ้าง</h2>
+  <table>
+    <tr><th style="width:32%">ส่วน</th><th>ใช้ทำอะไร</th></tr>
+    <tr><td><b>เครื่อง Carewalk</b><br>(แท่นวัด + กล่องเครื่อง)</td><td>วัดแรงต่อเนื่องหลายครั้งต่อวินาที บันทึกค่าดิบทุกค่าลงการ์ด SD ไม่มีหน้าจอและปุ่มกดบนตัวเครื่อง ใช้งานผ่านมือถือทั้งหมด</td></tr>
+    <tr><td><b>หน้าเครื่อง</b><br>(เปิดในมือถือขณะต่อ Wi-Fi ของเครื่อง)</td><td>กรอกข้อมูลผู้ป่วย เริ่ม/หยุดบันทึก ดูกราฟแรงแบบเรียลไทม์เทียบกับช่วงเป้าหมาย ดาวน์โหลดไฟล์ ตั้งค่าและสอบเทียบเครื่อง</td></tr>
+    <tr><td><b>เว็บดูประวัติ</b><br>(เปิดในเบราว์เซอร์ที่ต่ออินเทอร์เน็ต)</td><td>เปิดไฟล์ CSV หลายไฟล์พร้อมกัน ดูกราฟของแต่ละรอบ แรงสูงสุด % ของน้ำหนักตัว และแรงสูงสุดรายชั่วโมง/รายวัน กรองตามผู้ป่วย ข้างเท้า และช่วงวันที่</td></tr>
+  </table>
+
+  <h2>สิ่งที่ต้องมี</h2>
+  <ul>
+    <li>เครื่อง Carewalk พร้อมการ์ด micro SD (แนะนำ 4–32 GB) และสาย USB / อะแดปเตอร์ไฟ 5V</li>
+    <li>มือถือหรือแท็บเล็ตที่ต่อ Wi-Fi ได้ ใช้เบราว์เซอร์ Chrome, Safari, Edge หรือ Firefox รุ่นใหม่</li>
+    <li>ตุ้มน้ำหนักที่รู้ค่าแน่นอน สำหรับสอบเทียบ (ผู้ดูแลระบบ)</li>
+    <li>คอมพิวเตอร์หรือมือถือที่ต่ออินเทอร์เน็ต สำหรับเปิดเว็บดูประวัติ</li>
+  </ul>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="chapter" id="c2">
+  <h1><span class="num">2</span>ส่วนประกอบของอุปกรณ์</h1>
+  <p>ภายในกล่องเครื่องมีชิ้นส่วนหลัก 4 ชิ้น ต่อกันตามแผนภาพด้านล่าง ผู้ใช้ทั่วไปไม่ต้องเปิดกล่อง แต่ควรรู้ว่าแต่ละส่วนทำอะไร เพื่อเข้าใจข้อความแจ้งเตือนบนหน้าเครื่อง</p>
+
+  <div class="parts">
+    <div class="box"><div class="ico">⚖</div><b>โหลดเซลล์</b>เซ็นเซอร์ใต้แท่น<br>เปลี่ยนแรงกดเป็นสัญญาณไฟฟ้า</div>
+    <div class="arr">→</div>
+    <div class="box"><div class="ico">≋</div><b>HX711</b>ตัวขยายสัญญาณ<br>แปลงเป็นตัวเลข</div>
+    <div class="arr">→</div>
+    <div class="box alt"><div class="ico">◉</div><b>ESP32-C3</b>สมองของเครื่อง<br>คำนวณแรง · ปล่อย Wi-Fi<br>แสดงหน้าเครื่องบนมือถือ</div>
+    <div class="arr">→</div>
+    <div class="box"><div class="ico">▤</div><b>การ์ด SD</b>เก็บไฟล์ CSV<br>ทุกรอบการวัด</div>
+  </div>
+  <div class="power"><div class="up">↑</div></div>
+  <div class="power" style="margin-top:-3mm"><div class="box"><b>ไฟเลี้ยง USB 5V</b>จากอะแดปเตอร์หรือพาวเวอร์แบงก์</div></div>
+
+  <h2>ชิ้นส่วนและสิ่งที่ต้องระวัง</h2>
+  <table class="compact">
+    <tr><th style="width:24%">ชิ้นส่วน</th><th style="width:38%">หน้าที่</th><th>ข้อควรระวัง</th></tr>
+    <tr><td><b>แท่นวัดและโหลดเซลล์</b></td><td>รับน้ำหนักเท้าและวัดแรง</td><td>วางบนพื้นเรียบแข็ง อย่ากระแทกหรือยืนบนแท่นเกินพิกัดที่ผู้ดูแลระบบตั้งไว้ ถ้าย้ายแท่นต้องตั้งศูนย์ใหม่</td></tr>
+    <tr><td><b>HX711</b></td><td>ขยายสัญญาณเล็กๆ จากโหลดเซลล์ให้อ่านได้</td><td>ถ้าสายหลวม หน้าเครื่องจะขึ้น "อ่านเซ็นเซอร์ไม่ได้"</td></tr>
+    <tr><td><b>บอร์ด ESP32-C3</b></td><td>ควบคุมทุกอย่าง ปล่อย Wi-Fi ชื่อ Carewalk และแสดงหน้าเครื่อง</td><td>Wi-Fi ครอบคลุมประมาณในห้องเดียวกัน ให้มือถืออยู่ใกล้เครื่อง ห้ามกดปุ่มเล็กบนบอร์ด</td></tr>
+    <tr><td><b>การ์ด micro SD</b></td><td>เก็บไฟล์ผลการวัด</td><td>ห้ามถอดการ์ดหรือถอดปลั๊กขณะบันทึกหรือฟอร์แมต การ์ดใหม่ต้องฟอร์แมตด้วยปุ่มในหน้าเครื่องก่อน (ข้อ 7.3)</td></tr>
+    <tr><td><b>ไฟเลี้ยง USB 5V</b></td><td>จ่ายไฟให้ทั้งเครื่อง</td><td>ใช้อะแดปเตอร์ที่จ่ายได้อย่างน้อย 1A ถ้าไฟดับระหว่างบันทึก ไฟล์ช่วงท้ายอาจหาย</td></tr>
+  </table>
+
+  <div class="callout"><b>นาฬิกาของเครื่อง</b>เครื่องรุ่นนี้ไม่มีนาฬิกาในตัว ทุกครั้งที่กด <span class="ui">เริ่มบันทึก</span> เครื่องจะรับวันเวลาจากมือถือโดยอัตโนมัติ จึงควรตั้งวันเวลาของมือถือให้ถูกต้อง (ตั้งเป็นอัตโนมัติ)</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="chapter" id="c3">
+  <h1><span class="num">3</span>ขั้นตอนการทำงานทั้งระบบ</h1>
+  <p>ภาพรวมการใช้งานแบ่งเป็น 3 ช่วง ช่วงแรกทำครั้งเดียวโดยผู้ดูแลระบบ อีกสองช่วงทำทุกครั้งที่ฝึก รายละเอียดแต่ละขั้นอยู่ในบทที่ระบุในวงเล็บ</p>
+
+  <div class="lane">
+    <div class="lane-head">ก. ตั้งค่าครั้งแรก <span>ผู้ดูแลระบบ · ทำครั้งเดียว และเมื่อย้ายแท่น</span></div>
+    <div class="steps">
+      <div class="step"><div><b><span class="k">1</span>ฟอร์แมตการ์ด</b>เฉพาะการ์ดใหม่หรือการ์ดจากอุปกรณ์อื่น (7.3)</div></div>
+      <div class="step"><div><b><span class="k">2</span>ตั้งศูนย์</b>เอาของออกจากแท่น กดตั้งศูนย์ (5)</div></div>
+      <div class="step"><div><b><span class="k">3</span>สอบเทียบ</b>วางตุ้มที่รู้น้ำหนัก กรอกค่า (5)</div></div>
+      <div class="step"><div><b><span class="k">4</span>บันทึกพิกัด</b>น้ำหนักสูงสุดที่แท่นวัดได้แม่นยำ (5)</div></div>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div class="lane-head">ข. ทุกครั้งที่ฝึก <span>นักกายภาพบำบัด · ที่เครื่อง</span></div>
+    <div class="steps">
+      <div class="step"><div><b><span class="k">1</span>เปิดเครื่อง</b>เสียบไฟ รอประมาณ 5 วินาที</div></div>
+      <div class="step"><div><b><span class="k">2</span>ต่อ Wi-Fi</b>มือถือต่อ Wi-Fi “Carewalk” แล้วเปิด 192.168.4.1 (4)</div></div>
+      <div class="step"><div><b><span class="k">3</span>ตรวจสถานะ</b>ต้องเห็น SD OK และ SENSOR OK (4)</div></div>
+      <div class="step"><div><b><span class="k">4</span>กรอกข้อมูล</b>รหัส ชื่อ ข้างเท้า น้ำหนักตัว เป้าหมาย (6)</div></div>
+      <div class="step"><div><b><span class="k">5</span>เริ่มบันทึก</b>กดเริ่ม เห็น REC สีแดง</div></div>
+      <div class="step"><div><b><span class="k">6</span>ฝึกเดิน</b>ดูกราฟสด เทียบเส้นเป้าหมาย MIN/MAX</div></div>
+      <div class="step warn"><div><b><span class="k">7</span>หยุดบันทึก</b>กดหยุดทุกครั้งก่อนปิดเครื่อง</div></div>
+      <div class="step"><div><b><span class="k">8</span>รอบถัดไป</b>เปลี่ยนข้อมูลแล้วกดเริ่มใหม่ ได้ไฟล์ใหม่</div></div>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div class="lane-head">ค. ดูผลย้อนหลัง <span>เมื่อต้องการสรุปผลหรือติดตามความคืบหน้า</span></div>
+    <div class="steps">
+      <div class="step"><div><b><span class="k">1</span>ดาวน์โหลด</b>หน้าเครื่อง → อัปเดตรายการไฟล์ → กดชื่อไฟล์ (7)</div></div>
+      <div class="step"><div><b><span class="k">2</span>ออกจาก Wi-Fi</b>กลับไปใช้อินเทอร์เน็ตปกติ</div></div>
+      <div class="step"><div><b><span class="k">3</span>เปิดเว็บดูประวัติ</b>เลือกไฟล์ CSV ได้หลายไฟล์ (8)</div></div>
+      <div class="step"><div><b><span class="k">4</span>อ่านผล</b>รายครั้ง / รายชั่วโมง / รายวัน (8)</div></div>
+    </div>
+  </div>
+
+  <div class="callout"><b>หลักสำคัญ 3 ข้อ</b>
+    1) กด <span class="ui">หยุดบันทึก</span> ก่อนปิดเครื่องหรือถอดการ์ดทุกครั้ง &nbsp;
+    2) ใช้รหัสผู้ป่วยเดิมทุกครั้งสำหรับคนเดิม &nbsp;
+    3) ดาวน์โหลดไฟล์เก็บไว้ก่อนฟอร์แมตการ์ด</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="chapter" id="c4">
+  <h1><span class="num">4</span>เชื่อมต่อมือถือกับเครื่อง</h1>
+  <div class="two">
+    <div>
+      <ol>
+        <li>เสียบไฟเครื่อง Carewalk รอประมาณ 5 วินาที</li>
+        <li>บนมือถือ เข้า <b>การตั้งค่า → Wi-Fi</b> เลือกเครือข่ายชื่อ <b>Carewalk</b> แล้วใส่รหัส Wi-Fi (ดูหน้าข้อมูลเครื่องต้นเล่ม)</li>
+        <li>มือถืออาจเตือนว่า <i>“Wi-Fi นี้ไม่มีอินเทอร์เน็ต”</i> ให้เลือก <span class="ui">ใช้ต่อ</span> หรือ <span class="ui">เชื่อมต่อต่อไป</span></li>
+        <li>เปิดเบราว์เซอร์ พิมพ์ <b class="mono">192.168.4.1</b> ในช่องที่อยู่ แล้วกด Enter</li>
+        <li>จะเห็นหน้าเครื่องสีเข้ม มี 4 ส่วน: <b>จอแสดงแรง</b> · <b>บันทึกการวัด</b> · <b>ตั้งค่าเครื่อง</b> · <b>ดาวน์โหลด CSV จาก SD</b></li>
+      </ol>
+      <div class="callout"><b>เคล็ดลับ</b>บันทึกหน้า 192.168.4.1 เป็นบุ๊กมาร์กหรือเพิ่มไว้ที่หน้าจอโฮม ครั้งต่อไปจะเปิดได้ทันที</div>
+    </div>
+    <figure class="phone"><img src="img/dev-monitor.png" alt=""><figcaption>จอแสดงแรงด้านบนของหน้าเครื่อง</figcaption></figure>
+  </div>
+
+  <h2>ป้ายสถานะใต้กราฟ</h2>
+  <p>ก่อนวัดทุกครั้ง ดูป้ายสถานะ 3 ป้ายใต้กราฟ ป้ายปกติเป็นสีเขียว ป้ายที่ต้องแก้เป็นสีเหลืองอำพัน</p>
+  <table>
+    <tr><th style="width:30%">ป้าย</th><th>ความหมาย / ต้องทำอะไร</th></tr>
+    <tr><td><b>SD OK</b></td><td>การ์ด SD พร้อมบันทึก</td></tr>
+    <tr><td><b>SD ขัดข้อง</b></td><td>ไม่พบการ์ด หรือการ์ดยังไม่ได้ฟอร์แมต → ตรวจว่าเสียบการ์ดแน่น ถ้าเป็นการ์ดใหม่ให้ฟอร์แมต (7.3)</td></tr>
+    <tr><td><b>CLOCK OK</b> / <b>ใช้เวลาจากมือถือ</b></td><td>ปกติทั้งคู่ เครื่องจะรับเวลาจากมือถือเมื่อกดเริ่มบันทึก</td></tr>
+    <tr><td><b>SENSOR OK</b></td><td>เซ็นเซอร์พร้อมวัด</td></tr>
+    <tr><td><b>กรุณาสอบเทียบ</b></td><td>ยังไม่ได้สอบเทียบหรือยังไม่ได้บันทึกพิกัด → แจ้งผู้ดูแลระบบ (บทที่ 5)</td></tr>
+    <tr><td><b>เกินพิกัดแท่น</b></td><td>แรงบนแท่นสูงเกินพิกัด ตัวเลขแรงจะเปลี่ยนเป็นสีเหลืองอำพัน → ลดแรงกด</td></tr>
+    <tr><td><b>อ่านเซ็นเซอร์ไม่ได้</b></td><td>สายเซ็นเซอร์หลวมหรือขาด → ปิดเครื่อง แจ้งผู้ดูแลระบบ</td></tr>
+    <tr><td><b>การเชื่อมต่อขาดหาย</b></td><td>มือถือหลุดจาก Wi-Fi ของเครื่อง → ต่อ Wi-Fi Carewalk ใหม่ แล้วรีเฟรชหน้า</td></tr>
+  </table>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="chapter" id="c5">
+  <h1><span class="num">5</span>ตั้งค่าเครื่องครั้งแรก (ผู้ดูแลระบบ)</h1>
+  <p>ทำเมื่อใช้เครื่องครั้งแรก ย้ายแท่น เปลี่ยนเซ็นเซอร์ หรือเมื่อค่าที่วัดได้ดูผิดปกติ เครื่องจำค่าเหล่านี้ไว้แม้ปิดเครื่อง ทุกปุ่มในส่วนนี้ต้องใส่ <b>PIN ตั้งค่าเครื่อง</b> ในช่องด้านบนก่อน</p>
+  <div class="two">
+    <div>
+      <ol>
+        <li>กด <span class="ui">หยุดบันทึก</span> ถ้ากำลังบันทึกอยู่ (ตั้งค่าไม่ได้ระหว่างบันทึก)</li>
+        <li>ใส่ PIN ในช่อง <b>PIN ตั้งค่าเครื่อง</b></li>
+        <li><b>ตั้งศูนย์:</b> เอาทุกอย่างออกจากแท่น รอให้ตัวเลขนิ่ง กด <span class="ui">ตั้งศูนย์ขณะแท่นว่าง</span></li>
+        <li><b>สอบเทียบ:</b> วางตุ้มน้ำหนักที่รู้ค่าแน่นอนไว้กลางแท่น รอให้นิ่ง กรอกน้ำหนักตุ้ม (kg) แล้วกด <span class="ui">สอบเทียบ</span> ควรใช้ตุ้มที่หนักพอสมควร เช่น 10–20 kg</li>
+        <li><b>บันทึกพิกัด:</b> กรอกน้ำหนักสูงสุดที่ทดสอบแล้วว่าแท่นวัดได้แม่นยำ (ไม่เกิน 200 kg) แล้วกด <span class="ui">บันทึกพิกัด</span> แรงที่เกินค่านี้จะถูกบันทึกเป็น “เกินช่วงวัด”</li>
+        <li>ยกตุ้มออก ตัวเลขควรกลับมาเป็น 0.0 kg แล้ววางตุ้มอีกครั้งเพื่อตรวจว่าค่าตรง</li>
+      </ol>
+      <div class="callout"><b>ปุ่ม “ตั้งเวลาจากมือถือ”</b>ไม่จำเป็นสำหรับเครื่องรุ่นนี้ เพราะเครื่องรับเวลาจากมือถือทุกครั้งที่กดเริ่มบันทึกอยู่แล้ว</div>
+      <div class="callout warn"><b>เกี่ยวกับ PIN</b>ถ้าใส่ PIN ผิด ต้องรอ 2 วินาทีจึงลองใหม่ได้ อย่าแจ้ง PIN กับผู้ที่ไม่ได้รับมอบหมาย เพราะการตั้งศูนย์หรือสอบเทียบผิดจะทำให้ค่าที่วัดผิดทุกรอบ</div>
+    </div>
+    <figure class="phone"><img src="img/dev-settings.png" alt=""><figcaption>ส่วน “ตั้งค่าเครื่อง”</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="chapter" id="c6">
+  <h1><span class="num">6</span>บันทึกการวัด</h1>
+  <div class="two">
+    <div>
+      <h3 style="margin-top:0">ก่อนเริ่ม</h3>
+      <ul>
+        <li>แท่นว่าง ตัวเลขแรงใกล้ 0.0 kg</li>
+        <li>ป้ายสถานะขึ้น <b>SD OK</b> และ <b>SENSOR OK</b></li>
+        <li>วันเวลาในมือถือถูกต้อง</li>
+      </ul>
+      <h3>กรอกข้อมูลให้ครบทุกช่อง</h3>
+      <table class="compact">
+        <tr><th style="width:38%">ช่อง</th><th>วิธีกรอก</th></tr>
+        <tr><td>รหัสผู้เข้ารับการบำบัด</td><td>ใช้ <b>ตัวอักษรอังกฤษ ตัวเลข - หรือ _</b> เช่น <span class="mono">P001</span> และใช้รหัสเดิมทุกครั้ง รหัสนี้ใช้ตั้งชื่อไฟล์</td></tr>
+        <tr><td>ชื่อ</td><td>พิมพ์ให้เหมือนกันทุกครั้ง</td></tr>
+        <tr><td>ข้างเท้า</td><td>ซ้ายหรือขวา ตามเท้าที่เหยียบแท่น</td></tr>
+        <tr><td>น้ำหนักตัว (kg)</td><td>ใช้คำนวณ % ของน้ำหนักตัว</td></tr>
+        <tr><td>เป้าหมายต่ำสุด / สูงสุด (kg)</td><td>ช่วงแรงที่ต้องการให้ผู้ป่วยลง ค่าสูงสุดต้องไม่เกินพิกัดแท่น</td></tr>
+      </table>
+    </div>
+    <figure class="phone"><img src="img/dev-record.png" alt=""><figcaption>ส่วน “บันทึกการวัด” ที่กรอกข้อมูลแล้ว</figcaption></figure>
+  </div>
+
+  <h2>ระหว่างบันทึก</h2>
+  <ol>
+    <li>กด <span class="ui">เริ่มบันทึก</span> จะขึ้น “เริ่มบันทึกแล้ว” และมุมบนซ้ายของจอขึ้น <b style="color:#c0392b">REC</b> สีแดงพร้อมเวลา</li>
+    <li>ให้ผู้ป่วยเริ่มฝึก ดูจอแสดงแรง:
+      <ul>
+        <li><b>ตัวเลขใหญ่สีเขียว</b> คือแรงปัจจุบัน (เฉลี่ย 10 ค่าล่าสุดเพื่อให้อ่านง่าย) ค่าระหว่าง −0.2 ถึง 0.2 kg แสดงเป็น 0.0</li>
+        <li><b>กราฟ</b> เลื่อนจากขวาไปซ้ายแบบเครื่องวัดแผ่นดินไหว แสดงทุกค่าที่วัดได้ <b>เส้นประ MIN/MAX</b> คือช่วงเป้าหมาย</li>
+        <li><b>▼ สีส้ม</b> เหนือกราฟ คือจุดที่แรงเกินช่วงที่เครื่องวัดได้</li>
+        <li>ปุ่ม <span class="ui">เลื่อน</span> / <span class="ui">กวาด</span> เปลี่ยนรูปแบบกราฟ และ <span class="ui">10 วิ</span> / <span class="ui">30 วิ</span> เปลี่ยนความยาวกราฟ</li>
+      </ul>
+    </li>
+    <li>เมื่อจบ กด <span class="ui">หยุดบันทึก</span> แล้วรอข้อความ “หยุดบันทึกแล้ว”</li>
+  </ol>
+  <div class="callout warn"><b>ห้ามปิดเครื่องหรือถอดการ์ดก่อนกดหยุดบันทึก</b>ข้อมูลช่วงท้ายอาจหาย และไฟล์อาจเสีย · 1 ครั้งที่กดเริ่มถึงหยุด = 1 ไฟล์</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="chapter" id="c7">
+  <h1><span class="num">7</span>ดาวน์โหลดไฟล์ และฟอร์แมตการ์ด SD</h1>
+  <div class="two">
+    <div>
+      <h2 style="margin-top:0">7.1 ดาวน์โหลดไฟล์ลงมือถือ</h2>
+      <ol>
+        <li>กด <span class="ui">หยุดบันทึก</span> ก่อน (ดาวน์โหลดไม่ได้ระหว่างบันทึก)</li>
+        <li>ในส่วน “ดาวน์โหลด CSV จาก SD” กด <span class="ui">อัปเดตรายการไฟล์</span></li>
+        <li>กดชื่อไฟล์ที่ต้องการ ไฟล์จะถูกบันทึกในโฟลเดอร์ดาวน์โหลดของมือถือ</li>
+      </ol>
+      <p>ชื่อไฟล์ตั้งอัตโนมัติเป็น <span class="mono">รหัส_น้ำหนักตัวkg_ข้างเท้า.csv</span> เช่น <span class="mono">P001_70.5kg_left.csv</span> ถ้าชื่อซ้ำ เครื่องจะเติมรหัสต่อท้ายให้ ไฟล์เก็บ<b>ค่าดิบทุกค่า</b> แรงสูงสุดในไฟล์จึงอาจสูงกว่าตัวเลขบนมือถือเล็กน้อย</p>
+      <h2>7.2 ย้ายไฟล์ไปเก็บ</h2>
+      <p>ส่งไฟล์เข้าคอมพิวเตอร์หรือที่เก็บข้อมูลที่หน่วยงานอนุญาต หรือเปิดเว็บดูประวัติบนมือถือเครื่องเดิมได้เลย แต่ต้อง<b>ออกจาก Wi-Fi Carewalk</b> ก่อน เพราะเว็บดูประวัติต้องใช้อินเทอร์เน็ตในการเปิดหน้าเว็บ</p>
+    </div>
+    <figure class="phone"><img src="img/dev-files.png" alt=""><figcaption>ส่วนดาวน์โหลด และหัวข้อฟอร์แมตการ์ดที่กดเปิดแล้ว</figcaption></figure>
+  </div>
+
+  <h2>7.3 ฟอร์แมตการ์ด SD</h2>
+  <p>ใช้เมื่อใส่การ์ดใหม่ การ์ดที่เคยใช้กับกล้องหรืออุปกรณ์อื่น หรือเมื่อขึ้น <b>SD ขัดข้อง</b> ทั้งที่เสียบการ์ดแน่นแล้ว ไม่ต้องใช้คอมพิวเตอร์หรือตัวอ่านการ์ด</p>
+  <div class="callout warn"><b>คำเตือน: การฟอร์แมตลบทุกไฟล์บนการ์ด และกู้คืนไม่ได้</b>ดาวน์โหลดไฟล์ที่ต้องการเก็บ (ข้อ 7.1) ก่อนทุกครั้ง</div>
+  <ol>
+    <li>กด <span class="ui">หยุดบันทึก</span> ก่อน</li>
+    <li>ใส่ PIN ในช่อง <b>PIN ตั้งค่าเครื่อง</b> (ผู้ดูแลระบบ)</li>
+    <li>ในส่วน “ดาวน์โหลด CSV จาก SD” กดหัวข้อ <span class="ui">ฟอร์แมตการ์ด SD</span> แล้วกดปุ่มสีแดง <span class="ui">ฟอร์แมตการ์ด</span></li>
+    <li>พิมพ์คำว่า <b>ฟอร์แมต</b> ในช่องยืนยัน แล้วกด OK (ถ้าพิมพ์ไม่ตรงหรือกดยกเลิก เครื่องจะไม่ฟอร์แมต)</li>
+    <li>รอจนขึ้น “ฟอร์แมตการ์ดแล้ว พร้อมบันทึก” ใช้เวลาประมาณ 1–2 นาที ระหว่างนั้นกราฟจะหยุดนิ่ง <b>ห้ามถอดไฟหรือถอดการ์ด</b></li>
+  </ol>
+  <p>เครื่องจะฟอร์แมตเฉพาะเมื่อกดปุ่มนี้เท่านั้น ไม่ฟอร์แมตเองตอนเปิดเครื่อง</p>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="chapter" id="c8">
+  <h1><span class="num">8</span>เว็บดูประวัติการลงน้ำหนัก</h1>
+  <h2 style="margin-top:0">8.1 เปิดเว็บและเลือกไฟล์</h2>
+  <ol>
+    <li>ใช้อุปกรณ์ที่ต่ออินเทอร์เน็ต เปิด <b class="mono">https://xezaaremix.github.io/carewalk/</b></li>
+    <li>กดปุ่ม <span class="ui">Choose Files</span> (หรือ “เลือกไฟล์”) แล้วเลือกไฟล์ CSV <b>เลือกหลายไฟล์พร้อมกันได้</b>
+      <ul>
+        <li>Windows: กด <span class="kbd">Ctrl</span> ค้างแล้วคลิกทีละไฟล์ หรือ <span class="kbd">Ctrl</span>+<span class="kbd">A</span> เพื่อเลือกทั้งโฟลเดอร์</li>
+        <li>Mac: กด <span class="kbd">⌘</span> ค้างแล้วคลิก หรือ <span class="kbd">⌘</span>+<span class="kbd">A</span></li>
+        <li>มือถือ: แตะเลือกหลายไฟล์ในหน้าต่างเลือกไฟล์</li>
+      </ul>
+    </li>
+    <li>รอข้อความ <b>“อ่านได้ X รอบ จาก Y ไฟล์”</b> แล้วตัวกรองและกราฟจะแสดงด้านล่าง</li>
+  </ol>
+  <figure><img src="img/web-files.png" alt="" style="width:80%"><figcaption>เลือกไฟล์แล้ว เว็บแจ้งจำนวนรอบที่อ่านได้</figcaption></figure>
+  <div class="callout"><b>ข้อควรรู้</b>การเลือกไฟล์ครั้งใหม่<b>แทนที่</b>ชุดเดิมทั้งหมด ถ้าต้องการดูหลายรอบรวมกัน ให้เลือกทุกไฟล์ในครั้งเดียว · ถ้ากดยกเลิกในหน้าต่างเลือกไฟล์ ข้อมูลเดิมยังอยู่ · ไฟล์ที่อ่านไม่ได้จะขึ้นเป็นรายการสีแดงพร้อมเหตุผล ส่วนไฟล์อื่นยังแสดงได้ตามปกติ</div>
+
+  <h2>8.2 ตัวกรอง</h2>
+  <table>
+    <tr><th style="width:28%">ตัวกรอง</th><th>ใช้ทำอะไร</th></tr>
+    <tr><td><b>ผู้เข้ารับการบำบัด</b></td><td>เลือกดูทีละคน หรือ “ทั้งหมด” ถ้ารหัสเดียวกันถูกบันทึกด้วยชื่อต่างกัน จะขึ้น <b>⚠ ชื่อไม่ตรงกัน</b> ให้ตรวจว่าพิมพ์ชื่อผิด หรือมีสองคนใช้รหัสเดียวกัน</td></tr>
+    <tr><td><b>ข้างเท้า</b></td><td>ทั้งหมด / ซ้าย / ขวา</td></tr>
+    <tr><td><b>มุมมอง</b></td><td><b>รายครั้ง</b> กราฟละเอียดของรอบเดียว · <b>รายชั่วโมง / รายวัน</b> แรงสูงสุดของแต่ละช่วง ใช้ดูความคืบหน้า</td></tr>
+    <tr><td><b>รอบการวัด</b></td><td>แสดงเฉพาะมุมมองรายครั้ง เรียงจากล่าสุดไปเก่าสุด</td></tr>
+    <tr><td><b>ตั้งแต่วันที่ / ถึงวันที่</b></td><td>จำกัดช่วงวันที่ นับรวมวันแรกและวันสุดท้าย ปล่อยว่างได้</td></tr>
+  </table>
+  <p>วันเวลาทั้งหมดในเว็บเป็น<b>เวลาประเทศไทย</b></p>
+</section>
+
+<section class="chapter">
+  <h2 style="margin-top:0">8.3 อ่านผลแบบรายครั้ง</h2>
+  <figure><img src="img/web-session.png" alt=""><figcaption>ตัวอย่างข้อมูลสมมติ: รอบที่มีค่าเกินช่วงวัด 4 ค่า</figcaption></figure>
+  <table>
+    <tr><th style="width:28%">สิ่งที่เห็น</th><th>ความหมาย</th></tr>
+    <tr><td><b>สูงสุด</b></td><td>แรงลงเท้าสูงสุดในรอบนี้ และคิดเป็นกี่ % ของน้ำหนักตัว</td></tr>
+    <tr><td><b>≥ (อย่างน้อย)</b></td><td>รอบนั้นมีค่าที่แรงสูงเกินกว่าเครื่องวัดได้ แรงจริง<b>สูงกว่า</b>ค่าที่แสดง</td></tr>
+    <tr><td><b>ข้อมูลใช้ได้ a/b</b></td><td>วัดได้จริง a ค่า จากทั้งหมด b ค่า ที่เหลือคือค่าเกินช่วงวัดหรือเซ็นเซอร์ขัดข้อง</td></tr>
+    <tr><td><b>แถบสีเขียวอ่อน</b></td><td>ช่วงแรงเป้าหมาย ถ้าเส้นกราฟอยู่ในแถบแปลว่าลงน้ำหนักได้ตามเป้า</td></tr>
+    <tr><td><b>▼ สีส้มที่ขอบบน</b></td><td>ตำแหน่งที่แรงเกินช่วงวัด เส้นกราฟจะเว้นช่วงตรงนั้น</td></tr>
+    <tr><td><b>แกนนอน / แกนตั้ง</b></td><td>เวลานับจากเริ่มวัด (วินาที) / แรงลงเท้า (kg)</td></tr>
+  </table>
+</section>
+
+<section class="chapter">
+  <h2 style="margin-top:0">8.4 อ่านผลแบบรายชั่วโมงและรายวัน</h2>
+  <figure><img src="img/web-day.png" alt=""><figcaption>มุมมองรายวัน: แต่ละแท่งคือแรงสูงสุดของวันนั้น</figcaption></figure>
+  <ul>
+    <li><b>แต่ละแท่ง</b> คือแรงสูงสุดของชั่วโมงหรือวันนั้น รวมทุกรอบที่ผ่านตัวกรอง</li>
+    <li><b>แสดงเฉพาะช่วงที่มีการวัด</b> ระยะห่างระหว่างแท่งจึงไม่ใช่ระยะเวลาจริง ให้อ่านวันที่ใต้แท่ง</li>
+    <li><b>แท่งสีส้มพร้อม ▼</b> คือช่วงที่มีค่าเกินช่วงวัด แรงจริงสูงกว่าความสูงของแท่ง</li>
+    <li>มุมมองนี้ไม่แสดงแถบเป้าหมาย เพราะแต่ละรอบอาจตั้งเป้าหมายต่างกัน ถ้าต้องการเทียบเป้าหมายให้ดูแบบรายครั้ง</li>
+  </ul>
+
+  <h2 style="break-before:page;padding-top:3mm;margin-top:0">8.5 ดูข้อมูลเป็นตาราง</h2>
+  <div class="two">
+    <div>
+      <p>กด <span class="ui">ดูข้อมูลเป็นตาราง</span> ใต้กราฟ เพื่อดูค่าทุกค่า: เวลา (วินาที) แรงลงเท้า (kg) และสถานะ</p>
+      <p>ตารางแสดงทีละชุด ถ้ามีข้อมูลมาก ให้กดปุ่ม <span class="ui">แสดงเพิ่มอีก … แถว</span> ใต้ตาราง</p>
+      <table>
+        <tr><th>สถานะ</th><th>ความหมาย</th></tr>
+        <tr><td>ปกติ</td><td>วัดได้ปกติ</td></tr>
+        <tr><td>เกินช่วงวัด</td><td>แรงสูงกว่าที่เครื่องวัดได้ ค่าแสดงเป็น “—”</td></tr>
+        <tr><td>เซ็นเซอร์ขัดข้อง</td><td>อ่านค่าไม่ได้ ถ้าพบบ่อยให้แจ้งผู้ดูแลระบบ</td></tr>
+      </table>
+    </div>
+    <figure style="margin-top:0"><img src="img/web-table.png" alt=""><figcaption>ตารางข้อมูล</figcaption></figure>
+  </div>
+  <div class="callout warn"><b>อย่าแก้ไฟล์ CSV ด้วย Excel แล้วบันทึกทับ</b>Excel อาจเปลี่ยนรูปแบบวันที่ ตัวเลข หรือภาษาไทย จนเว็บอ่านไฟล์ไม่ได้ ถ้าต้องการเปิดใน Excel ให้ทำสำเนาก่อน</div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="chapter" id="c9">
+  <h1><span class="num">9</span>ข้อความแจ้งเตือนและวิธีแก้</h1>
+  <h2 style="margin-top:0">9.1 ข้อความบนหน้าเครื่อง (มือถือ)</h2>
+  <table>
+    <tr><th style="width:44%">ข้อความ</th><th>วิธีแก้</th></tr>
+    <tr><td>ตั้งเวลา สอบเทียบ และตรวจเซ็นเซอร์กับพิกัดแท่นก่อนเริ่ม</td><td>ตรวจป้ายสถานะ ให้แท่นว่าง ถ้าขึ้น “กรุณาสอบเทียบ” แจ้งผู้ดูแลระบบ</td></tr>
+    <tr><td>กรอกทุกช่องให้ครบ ช่วงแรงเป้าหมายต้องเรียงจากต่ำไปสูงและอยู่ในพิกัดแท่น</td><td>ตรวจช่องที่ว่าง เป้าหมายสูงสุดต้องไม่น้อยกว่าต่ำสุด และไม่เกินพิกัดแท่น</td></tr>
+    <tr><td>เปิดการ์ด SD ไม่ได้</td><td>ตรวจว่าเสียบการ์ดแน่น ถ้าเป็นการ์ดใหม่ให้ฟอร์แมต (7.3)</td></tr>
+    <tr><td>สร้างไฟล์บน SD ไม่สำเร็จ / เขียน SD ไม่สำเร็จ การบันทึกหยุดแล้ว</td><td>การ์ดเต็มหรือเสีย ดาวน์โหลดไฟล์เก็บไว้ แล้วฟอร์แมตหรือเปลี่ยนการ์ด</td></tr>
+    <tr><td>ฟอร์แมตไม่สำเร็จ ตรวจว่าเสียบการ์ดแน่น…</td><td>ถอดเสียบการ์ดใหม่ แล้วกดฟอร์แมตอีกครั้ง ถ้ายังไม่ได้ ให้เปลี่ยนการ์ด</td></tr>
+    <tr><td>รหัสไฟล์ซ้ำ กรุณากดเริ่มใหม่</td><td>กดเริ่มบันทึกอีกครั้ง</td></tr>
+    <tr><td>หยุดการบันทึกก่อนเปลี่ยนการตั้งค่า</td><td>กดหยุดบันทึกก่อน</td></tr>
+    <tr><td>PIN ตั้งค่าเครื่องไม่ถูกต้อง</td><td>ตรวจ PIN แล้วลองใหม่</td></tr>
+    <tr><td>PIN ไม่ถูกต้อง รอ 2 วินาทีแล้วลองใหม่</td><td>รอ 2 วินาที แล้วกดใหม่</td></tr>
+    <tr><td>รอให้เซ็นเซอร์อ่านค่าได้ก่อน</td><td>รอสักครู่ ถ้ายังเป็นอยู่ ตรวจสายเซ็นเซอร์</td></tr>
+    <tr><td>ตั้งศูนย์ก่อน แล้ววางตุ้มน้ำหนักให้นิ่งเพื่อสอบเทียบ</td><td>ตั้งศูนย์ก่อน และใช้ตุ้มที่หนักพอ</td></tr>
+    <tr><td>เชื่อมต่อเครื่องไม่ได้ / การเชื่อมต่อขาดหาย</td><td>ตรวจว่ามือถือยังต่อ Wi-Fi Carewalk และเครื่องยังเปิดอยู่ ให้มือถืออยู่ใกล้เครื่อง</td></tr>
+  </table>
+
+  <h2 style="break-before:page;padding-top:3mm;margin-top:0">9.2 ข้อความบนเว็บดูประวัติ</h2>
+  <p>ข้อความแสดงเป็น “ชื่อไฟล์ — ข้อความ” ใต้ปุ่มเลือกไฟล์</p>
+  <table>
+    <tr><th style="width:44%">ข้อความ</th><th>วิธีแก้</th></tr>
+    <tr><td>รูปแบบ CSV ไม่ถูกต้อง / หัวตารางไม่ตรงกับรูปแบบ Carewalk</td><td>ไม่ใช่ไฟล์จาก Carewalk หรือถูกแก้ไขด้วยโปรแกรมอื่น ใช้ไฟล์ต้นฉบับจากเครื่อง</td></tr>
+    <tr><td>ไฟล์นี้ไม่มีข้อมูลการวัด</td><td>กดเริ่มแล้วหยุดทันที ข้ามไฟล์นี้ได้</td></tr>
+    <tr><td>ข้อมูลรอบการวัดหรือเวลาเริ่มไม่ถูกต้อง</td><td>วันเวลาในมือถือตอนกดเริ่มอาจผิด ตรวจการตั้งเวลาของมือถือ</td></tr>
+    <tr><td>น้ำหนักตัวต้องมากกว่าศูนย์ / ช่วงแรงเป้าหมายไม่ถูกต้อง</td><td>กรอกน้ำหนักตัวและเป้าหมายให้ถูกต้องในการวัดครั้งถัดไป</td></tr>
+    <tr><td>ข้อมูลตัวอย่างลำดับที่ N ไม่ถูกต้อง</td><td>ไฟล์เสีย หรือเครื่องดับระหว่างบันทึก ใช้ไฟล์ต้นฉบับ ถ้ายังเป็นอยู่ แจ้งผู้ดูแลระบบ</td></tr>
+    <tr><td>รหัสรอบการวัดซ้ำ…</td><td>มีสองไฟล์ที่เป็นรอบเดียวกันแต่ข้อมูลต่างกัน เลือกใช้ไฟล์ที่ถูกต้องเพียงไฟล์เดียว</td></tr>
+    <tr><td>วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด</td><td>แก้ “ตั้งแต่วันที่” ให้อยู่ก่อน “ถึงวันที่”</td></tr>
+    <tr><td>ไม่มีข้อมูลสำหรับตัวกรองนี้</td><td>เปลี่ยนผู้ป่วย ข้างเท้า หรือช่วงวันที่</td></tr>
+  </table>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="chapter" id="c10">
+  <h1><span class="num">10</span>ความปลอดภัยของข้อมูลผู้ป่วย</h1>
+  <ul>
+    <li><b>เก็บรหัส Wi-Fi ไว้เฉพาะผู้ใช้งาน</b> ทุกคนที่ต่อ Wi-Fi ของเครื่องได้จะดาวน์โหลดไฟล์ผู้ป่วยทุกไฟล์ได้</li>
+    <li><b>PIN ตั้งค่าเครื่องเป็นของผู้ดูแลระบบเท่านั้น</b> ใช้ป้องกันการเปลี่ยนค่าศูนย์ การสอบเทียบ และการฟอร์แมตการ์ด</li>
+    <li><b>เว็บดูประวัติไม่ส่งไฟล์ไปที่ไหน</b> ไฟล์ถูกอ่านในเบราว์เซอร์ของเครื่องที่เปิดเท่านั้น ปิดแท็บแล้วข้อมูลหายไป</li>
+    <li><b>เก็บไฟล์ CSV ในที่ที่หน่วยงานอนุญาต</b> ไฟล์มีชื่อและข้อมูลสุขภาพของผู้ป่วย อย่าส่งในแชตกลุ่มหรืออัปโหลดขึ้นเว็บสาธารณะ</li>
+    <li><b>ลบไฟล์เก่าออกจากการ์ด</b> เมื่อย้ายไปเก็บที่อื่นแล้ว (ดาวน์โหลดให้ครบ แล้วฟอร์แมตการ์ด)</li>
+    <li>ถ้าใช้คอมพิวเตอร์ส่วนกลาง ให้ปิดแท็บเว็บดูประวัติและลบไฟล์ที่ดาวน์โหลดเมื่อใช้เสร็จ</li>
+  </ul>
+  <div class="callout"><b>ตั้งรหัสผู้ป่วยแทนการใช้ชื่อจริงในชื่อไฟล์</b>ชื่อไฟล์ใช้รหัสผู้ป่วย ไม่ใช่ชื่อ ควรตั้งรหัสที่ไม่ระบุตัวตนโดยตรง เช่น P001 และเก็บตารางจับคู่รหัสกับชื่อไว้แยกต่างหาก</div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="chapter" id="c11">
+  <h1><span class="num">11</span>การดูแลเครื่อง และคำถามที่พบบ่อย</h1>
+  <h2 style="margin-top:0">การดูแลเครื่อง</h2>
+  <ul>
+    <li>วางแท่นบนพื้นเรียบแข็ง ไม่โยกเยก และไม่มีอะไรขัดใต้แท่น</li>
+    <li>ก่อนเริ่มแต่ละวัน ดูว่าแท่นว่างแล้วตัวเลขใกล้ 0.0 kg ถ้าไม่ใช่ ให้ผู้ดูแลระบบตั้งศูนย์ใหม่</li>
+    <li>ตรวจความแม่นยำด้วยตุ้มน้ำหนักเป็นระยะ เช่น ทุกเดือน หรือหลังย้ายแท่น</li>
+    <li>ระวังน้ำและความชื้น ทำความสะอาดแท่นด้วยผ้าหมาด ไม่ราดน้ำ</li>
+    <li>ดาวน์โหลดไฟล์ออกจากการ์ดเป็นประจำ ไม่ปล่อยให้การ์ดเต็ม</li>
+  </ul>
+
+  <h2>คำถามที่พบบ่อย</h2>
+  <table>
+    <tr><th style="width:40%">คำถาม</th><th>คำตอบ</th></tr>
+    <tr><td>ต้องใช้อินเทอร์เน็ตตอนวัดไหม</td><td>ไม่ต้อง มือถือต่อ Wi-Fi ของเครื่องโดยตรง ใช้อินเทอร์เน็ตเฉพาะตอนเปิดเว็บดูประวัติ</td></tr>
+    <tr><td>ต่อ Wi-Fi แล้วเปิด 192.168.4.1 ไม่ขึ้น</td><td>ตรวจว่ามือถือยังต่อ Wi-Fi Carewalk อยู่ บางรุ่นจะสลับกลับไปใช้เน็ตมือถือเอง ให้ปิดข้อมูลมือถือชั่วคราว แล้วลองใหม่</td></tr>
+    <tr><td>ตัวเลขบนมือถือกับแรงสูงสุดในไฟล์ไม่เท่ากัน</td><td>ปกติ ตัวเลขบนมือถือเป็นค่าเฉลี่ยเพื่อให้อ่านง่าย ส่วนไฟล์เก็บค่าดิบทุกค่า จึงเห็นแรงสูงสุดจริง</td></tr>
+    <tr><td>เลือกไฟล์เพิ่มแล้วรอบเก่าหายไป</td><td>การเลือกไฟล์แต่ละครั้งแทนที่ชุดเดิม ให้เลือกทุกไฟล์พร้อมกันในครั้งเดียว</td></tr>
+    <tr><td>ทำไมไม่มี % ของน้ำหนักตัว / แถบเป้าหมาย</td><td>รอบนั้นไม่ได้กรอกน้ำหนักตัวหรือเป้าหมาย หรือกำลังดูมุมมองรายชั่วโมง/รายวัน</td></tr>
+    <tr><td>ไฟดับระหว่างบันทึก</td><td>ข้อมูลก่อนไฟดับส่วนใหญ่ยังอยู่ เปิดเครื่องใหม่แล้วเริ่มบันทึกรอบใหม่ ถ้าเว็บอ่านไฟล์นั้นไม่ได้ แจ้งผู้ดูแลระบบ</td></tr>
+    <tr><td>ชื่อภาษาไทยในไฟล์เป็นตัวอักษรแปลกๆ</td><td>ไฟล์ถูกเปิดแล้วบันทึกทับด้วยโปรแกรมอื่น ให้ใช้ไฟล์ต้นฉบับจากเครื่อง</td></tr>
+    <tr><td>ใช้การ์ดขนาดเท่าไร</td><td>แนะนำ 4–32 GB การ์ดใหญ่กว่านี้ใช้ได้หลังฟอร์แมตด้วยปุ่มในหน้าเครื่อง</td></tr>
+  </table>
+</section>
+
+<!-- ============ Appendix ============ -->
+<section class="chapter" id="cA">
+  <h1><span class="num">ก</span>ภาคผนวก: แผนผังการต่อสาย</h1>
+  <p>สำหรับช่างหรือผู้ดูแลระบบที่ต้องประกอบหรือซ่อมเครื่องเท่านั้น ผู้ใช้ทั่วไปไม่ต้องเปิดกล่องเครื่อง <b>ถอดปลั๊กไฟทุกครั้งก่อนเปิดกล่อง</b></p>
+  <figure><img src="img/wiring-esp32-c3-supermini.png" alt=""><figcaption>การต่อสายเครื่องรุ่น ESP32-C3 SuperMini (ไม่มีโมดูลนาฬิกา)</figcaption></figure>
+  <table>
+    <tr><th style="width:24%">โมดูล</th><th>ต่อเข้าขาบน ESP32-C3</th></tr>
+    <tr><td><b>HX711</b></td><td>VCC → 3V3 · GND → GND · DT → GPIO3 · SCK → GPIO4</td></tr>
+    <tr><td><b>โมดูลการ์ด SD</b></td><td>VCC → 3V3 · GND → GND · MISO → GPIO5 · SCK → GPIO6 · MOSI → GPIO7 · CS → GPIO10</td></tr>
+    <tr><td><b>โหลดเซลล์ → HX711</b></td><td>แดง → E+ · ดำ → E− · ขาว → A− · เขียว → A+ (สีอาจต่างตามยี่ห้อ ให้ดูเอกสารของโหลดเซลล์)</td></tr>
+  </table>
+  <div class="callout warn"><b>ข้อห้าม</b>โมดูลการ์ด SD ที่ระบุ 3.3V ห้ามต่อเข้า 5V · ห้ามใช้ขา GPIO2, GPIO8, GPIO9, GPIO20, GPIO21 กับโมดูลเพิ่มเติม เพราะเป็นขาที่บอร์ดใช้ตอนเปิดเครื่องและสื่อสาร</div>
+</section>
+
+</body>
+</html>
